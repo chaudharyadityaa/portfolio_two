@@ -14,7 +14,7 @@ export const profile = {
   role: 'Software Developer',
   location: 'Baghpat, Uttar Pradesh, India',
   email: 'adityachaudhary.dev@gmail.com',
-  availability: 'Open to software developer, full-stack & data analyst roles',
+  availability: 'Open to software developer, java full-stack & data analyst roles',
   github: 'https://github.com/chaudharyadityaa',
   linkedin: 'https://www.linkedin.com/in/adityachaudhary01/',
   resumeUrl: '/Aditya_Chaudhary_Resume.pdf',

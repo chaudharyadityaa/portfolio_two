@@ -1,45 +1,10 @@
 import { Component, lazy, Suspense, useRef, useState } from 'react'
+import { ArrowDown, CloudRain } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { useElementSubmerged } from '../hooks/usePaintSubmerged.ts'
 import { skillGroups } from '../data/skills.ts'
 
 const SkillPit = lazy(() => import('./SkillPit.tsx'))
-
-/** The most important skills, shown first. All of them also appear in the category tabs. */
-const HIGHLIGHTS = [
-  'Java 21',
-  'Spring Boot',
-  'Spring Security',
-  'Hibernate',
-  'REST API Design',
-  'JWT Authentication',
-  'Microservices',
-  'Apache Kafka',
-  'Redis',
-  'PostgreSQL',
-  'MySQL',
-  'MongoDB',
-  'SQL',
-  'React',
-  'TypeScript',
-  'JavaScript (ES6+)',
-  'Vite',
-  'Tailwind CSS',
-  'GSAP',
-  'Three.js',
-  'HTML5',
-  'CSS3',
-  'Node.js',
-  'Docker',
-  'AWS',
-  'GitHub Actions',
-  'JUnit 5',
-  'Mockito',
-  'Git',
-  'Maven',
-  'Flyway Migrations',
-  'Agile / Scrum',
-]
 
 interface Tab {
   id: string
@@ -48,20 +13,12 @@ interface Tab {
   labels: string[]
 }
 
-const TABS: Tab[] = [
-  {
-    id: 'highlights',
-    title: 'Highlights',
-    subtitle: 'The tools I reach for most. Pick a category above to see everything in it.',
-    labels: HIGHLIGHTS,
-  },
-  ...skillGroups.map((group) => ({
-    id: group.icon,
-    title: group.title,
-    subtitle: group.subtitle,
-    labels: group.items,
-  })),
-]
+const TABS: Tab[] = skillGroups.map((group) => ({
+  id: group.icon,
+  title: group.title,
+  subtitle: group.subtitle,
+  labels: group.items,
+}))
 
 class PitBoundary extends Component<{ children: ReactNode }, { failed: boolean }> {
   state = { failed: false }
@@ -76,13 +33,25 @@ class PitBoundary extends Component<{ children: ReactNode }, { failed: boolean }
 }
 
 export default function SkillPitLoader() {
-  const [activeId, setActiveId] = useState(TABS[0].id)
+  // Nothing rains (and no 3D code is loaded) until the visitor picks a category
+  const [activeId, setActiveId] = useState<string | null>(null)
   const tabsRef = useRef<HTMLDivElement>(null)
   const dark = useElementSubmerged(tabsRef)
-  const active = TABS.find((tab) => tab.id === activeId) ?? TABS[0]
+  const active = TABS.find((tab) => tab.id === activeId) ?? null
 
   return (
     <div>
+      {!active && (
+        <p
+          className={`mb-4 inline-flex items-center gap-2 font-mono text-xs tracking-[0.2em] uppercase transition-colors duration-500 ${
+            dark ? 'text-mist-300' : 'text-slate-600'
+          }`}
+        >
+          <ArrowDown size={14} aria-hidden="true" className="animate-bounce motion-reduce:animate-none" />
+          Click any category to make the skills rain
+        </p>
+      )}
+
       <div
         ref={tabsRef}
         role="tablist"
@@ -113,21 +82,47 @@ export default function SkillPitLoader() {
         })}
       </div>
 
-      <p
-        className={`mt-4 max-w-2xl text-sm leading-relaxed transition-colors duration-500 ${
-          dark ? 'text-mist-300' : 'text-slate-600'
-        }`}
-      >
-        {active.subtitle}
-      </p>
+      {active ? (
+        <>
+          <p
+            className={`mt-4 max-w-2xl text-sm leading-relaxed transition-colors duration-500 ${
+              dark ? 'text-mist-300' : 'text-slate-600'
+            }`}
+          >
+            {active.subtitle}
+          </p>
 
-      <PitBoundary>
-        <Suspense fallback={<div className="h-[34rem]" aria-hidden="true" />}>
-          <SkillPit labels={active.labels} />
-        </Suspense>
-      </PitBoundary>
+          <PitBoundary>
+            <Suspense fallback={<div className="h-[34rem]" aria-hidden="true" />}>
+              <SkillPit labels={active.labels} />
+            </Suspense>
+          </PitBoundary>
 
-      <p className="sr-only">{`${active.title}: ${active.labels.join(', ')}`}</p>
+          <p className="sr-only">{`${active.title}: ${active.labels.join(', ')}`}</p>
+        </>
+      ) : (
+        <div className="grid h-[34rem] place-items-center">
+          <div className="flex flex-col items-center gap-4 text-center">
+            <button
+              type="button"
+              onClick={() => setActiveId(TABS[0].id)}
+              className={`magnetic-btn inline-flex items-center gap-2.5 rounded-full px-7 py-4 font-display text-base font-extrabold tracking-tight shadow-[0_18px_40px_-14px_rgba(12,13,16,0.45)] transition-colors duration-500 ${
+                dark ? 'bg-white text-ink-950 hover:bg-mist-300' : 'bg-slate-900 text-white hover:bg-slate-900/90'
+              }`}
+            >
+              <CloudRain size={20} aria-hidden="true" />
+              Click here to make it rain
+            </button>
+            <p
+              className={`font-mono text-xs transition-colors duration-500 ${
+                dark ? 'text-mist-500' : 'text-slate-400'
+              }`}
+            >
+              or pick any category above
+            </p>
+          </div>
+        </div>
+      )}
     </div>
   )
 }
