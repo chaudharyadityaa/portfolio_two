@@ -7,7 +7,7 @@ export interface PaintSnapshot {
 
 const SECTION_IDS = ['home', 'about', 'experience', 'skills', 'projects', 'contact'] as const
 // Target liquid coverage (0 = bottom of viewport, 1 = top of viewport) when each section takes focus.
-const SECTION_FILLS = [0.055, 0.21, 0.36, 0.54, 0.74, 1.12]
+const SECTION_FILLS = [0.055, 0.21, 0.36, 0.54, 0.74, 1.08]
 
 interface Anchor {
   scrollY: number
@@ -54,9 +54,10 @@ export function measurePaintAnchors() {
     if (index === 0) {
       targetScroll = 0
     } else if (index === SECTION_IDS.length - 1) {
-      // Reach full 100% black as soon as the contact section settles into the viewport.
+      // The page must already be 100% black by the time the contact section starts to enter the
+      // viewport, so its white-on-black text is never shown over a white background.
       const top = el.getBoundingClientRect().top + window.scrollY
-      targetScroll = clamp(top - vh * 0.22, prevScroll + 1, maxScroll)
+      targetScroll = clamp(top - vh * 0.95, prevScroll + 1, maxScroll)
     } else {
       const top = el.getBoundingClientRect().top + window.scrollY
       targetScroll = clamp(top - vh * 0.38, prevScroll + 1, maxScroll - 1)

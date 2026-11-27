@@ -25,7 +25,7 @@ export default function FloatingCard({
   as: Tag = 'div',
 }: FloatingCardProps) {
   const ref = useRef<HTMLDivElement>(null)
-  const submerged = usePaintSubmerged(ref, threshold)
+  const submerged = usePaintSubmerged(threshold)
   const hasMouse = useMediaQuery('(hover: hover) and (pointer: fine)')
   const reduceMotion = useMediaQuery('(prefers-reduced-motion: reduce)')
   const tiltEnabled = hasMouse && !reduceMotion && tiltMax > 0

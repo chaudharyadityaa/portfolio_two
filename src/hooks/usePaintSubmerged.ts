@@ -1,41 +1,31 @@
 import { useEffect, useState } from 'react'
-import type { RefObject } from 'react'
 import { subscribePaint } from '../lib/paintState.ts'
 import type { PaintSnapshot } from '../lib/paintState.ts'
 
 /**
- * Tracks whether an element's visual center has been reached by the rising black paint.
- * Only triggers a state update when the boolean flips, keeping scrolling at 60fps.
+ * Cards stay light and opaque while the paint crosses behind them (they float above it, so their
+ * text can never become unreadable mid-wave). Once the paint has taken over the whole screen they
+ * switch to the dark surface. `threshold >= 0.99` is used for the contact cards, which switch
+ * slightly earlier so the closing section is already fully dark.
+ * Only triggers a state update when the boolean flips, keeping scrolling smooth.
  */
-export function usePaintSubmerged(
-  ref: RefObject<HTMLElement | null>,
-  threshold = 0.45,
-): boolean {
+export function usePaintSubmerged(threshold = 0.45): boolean {
   const [submerged, setSubmerged] = useState(false)
 
   useEffect(() => {
+    const enter = threshold >= 0.99 ? 0.9 : 0.97
+    const leave = enter - 0.04
+
     const check = (snapshot: PaintSnapshot) => {
-      const el = ref.current
-      if (!el) return
-
-      // Once paint has essentially covered the viewport, everything is submerged.
-      if (snapshot.fill >= 0.96) {
-        setSubmerged((prev) => (prev ? prev : true))
-        return
-      }
-      if (snapshot.fill <= 0.02) {
-        setSubmerged((prev) => (prev ? false : prev))
-        return
-      }
-
-      const rect = el.getBoundingClientRect()
-      const triggerY = rect.top + rect.height * threshold
-      const next = triggerY >= snapshot.surfaceViewportY
-      setSubmerged((prev) => (prev === next ? prev : next))
+      setSubmerged((prev) => {
+        if (!prev && snapshot.fill >= enter) return true
+        if (prev && snapshot.fill <= leave) return false
+        return prev
+      })
     }
 
     return subscribePaint(check)
-  }, [ref, threshold])
+  }, [threshold])
 
   return submerged
 }

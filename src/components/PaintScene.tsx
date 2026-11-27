@@ -41,7 +41,9 @@ function sampleWaveSurfaceY(
   const ripple =
     Math.exp(-distStream * 14.0) *
     (Math.sin(distStream * 72.0 - time * 7.5) * 0.01 + Math.cos(time * 4.8) * 0.006)
-  return fill + (w1 + w2 + w3 + slosh + ripple) * ampMask
+  // Thick paint piles up into a small mound where the stream lands
+  const mound = Math.exp(-distStream * distStream * 900.0) * (0.012 + Math.sin(time * 3.1) * 0.003)
+  return fill + (w1 + w2 + w3 + slosh + ripple + mound) * ampMask
 }
 
 const LIQUID_VERT = /* glsl */ `
@@ -103,7 +105,8 @@ const LIQUID_FRAG = /* glsl */ `
       sin(distStream * 72.0 - uTime * 7.5) * 0.01 +
       cos(uTime * 4.8) * 0.006
     );
-    return uFill + (w1 + w2 + w3 + org + slosh + ripple) * ampMask;
+    float mound = exp(-distStream * distStream * 900.0) * (0.012 + sin(uTime * 3.1) * 0.003);
+    return uFill + (w1 + w2 + w3 + org + slosh + ripple + mound) * ampMask;
   }
 
   float liquidHeight(vec2 uv, float surfY) {
@@ -145,6 +148,7 @@ const LIQUID_FRAG = /* glsl */ `
     vec3 normal = normalize(vec3((hC - hX) * 2.8, (hC - hY) * 2.8, 1.0));
 
     vec3 viewDir = vec3(0.0, 0.0, 1.0);
+    float swirlGloss = fbm(vec2(vUv.x * uAspect * 1.6 + uTime * 0.05, vUv.y * 2.4 - uTime * 0.04));
 
     // Key studio light (top-right, matching the paint bucket light)
     vec3 light1 = normalize(vec3(0.55, 0.72, 0.85));
@@ -173,6 +177,12 @@ const LIQUID_FRAG = /* glsl */ `
     col += vec3(0.26, 0.29, 0.35) * spec2 * 0.22;
     col += vec3(0.18, 0.19, 0.23) * fresnel * 0.28;
     col += vec3(0.32, 0.34, 0.39) * lipMask * 0.55;
+
+    // Soft glossy reflection band just under the moving edge, so the paint reads as thick liquid
+    float depthBand = exp(-max(0.0, depth) * 26.0) * (1.0 - smoothstep(0.86, 1.01, uFill));
+    col += vec3(0.12, 0.13, 0.16) * depthBand * (0.55 + 0.45 * swirlGloss);
+    // Faint studio window reflection drifting across the surface
+    col += vec3(0.05, 0.055, 0.065) * smoothstep(0.62, 0.9, swirlGloss) * (1.0 - smoothstep(0.86, 1.01, uFill));
 
     // Slight attenuation of speculars as we reach deep full coverage so contact section feels deep & calm
     float calmMask = mix(1.0, 0.55, smoothstep(0.88, 1.04, uFill));
@@ -209,6 +219,9 @@ const STREAM_VERT = /* glsl */ `
     vUv = vec2(uv.x, t);
 
     vec3 center = bezierPoint(t);
+    // Heavy, slow lateral sway so the stream looks like thick viscous liquid, not a rigid pole
+    center.x += sin(t * 8.0 - uTime * 2.1) * 0.016 * sin(t * 3.14159) * (0.4 + t);
+    center.z += cos(t * 6.0 - uTime * 1.7) * 0.01 * sin(t * 3.14159);
     vec3 tangent = bezierTangent(t);
     vec3 ref = abs(tangent.z) < 0.9 ? vec3(0.0, 0.0, 1.0) : vec3(1.0, 0.0, 0.0);
     vec3 right = normalize(cross(ref, tangent));
@@ -216,8 +229,8 @@ const STREAM_VERT = /* glsl */ `
 
     // Realistic viscous gravity taper + subtle organic flow pulse along the stream
     float gravityNeck = mix(uTopRadius, uBottomRadius, pow(t, 0.45));
-    float impactFlare = smoothstep(0.86, 1.0, t) * 0.022;
-    float viscousPulse = sin(t * 14.0 - uTime * 9.5) * 0.0055 * smoothstep(0.05, 0.95, t);
+    float impactFlare = smoothstep(0.84, 1.0, t) * 0.034;
+    float viscousPulse = sin(t * 11.0 - uTime * 6.5) * 0.0085 * smoothstep(0.05, 0.95, t);
     float radius = max(0.015, gravityNeck + impactFlare + viscousPulse) * uThin;
 
     vec3 radial = right * position.x + forward * position.z;
@@ -478,7 +491,7 @@ function SceneContent({ animate }: { animate: boolean }) {
     }
 
     // Impact X lands smoothly just left of the bucket lip
-    const impactWorldX = startVec.x - 0.28 * bucketScale
+    const impactWorldX = startVec.x - 0.62 * bucketScale
     const streamXNorm = MathUtils.clamp(impactWorldX / w + 0.5, 0.05, 0.95)
 
     // Exact wave height at impact X
@@ -495,8 +508,8 @@ function SceneContent({ animate }: { animate: boolean }) {
     const ctrlVec = streamMaterial.uniforms.uControl.value as Vector3
     const endVec = streamMaterial.uniforms.uEnd.value as Vector3
     ctrlVec.set(
-      MathUtils.lerp(startVec.x, impactWorldX, 0.72),
-      MathUtils.lerp(startVec.y, impactWorldY, 0.22),
+      MathUtils.lerp(startVec.x, impactWorldX, 0.92),
+      MathUtils.lerp(startVec.y, impactWorldY, 0.06),
       startVec.z * 0.5,
     )
     endVec.set(impactWorldX, impactWorldY - 0.04, 0.02)
@@ -504,8 +517,8 @@ function SceneContent({ animate }: { animate: boolean }) {
     streamMaterial.uniforms.uTime.value = elapsed
     streamMaterial.uniforms.uThin.value = Math.max(0.0001, 1 - MathUtils.smoothstep(leave, 0, 0.7))
     if (streamMeshRef.current) streamMeshRef.current.visible = leave < 0.7
-    streamMaterial.uniforms.uTopRadius.value = 0.062 * bucketScale
-    streamMaterial.uniforms.uBottomRadius.value = 0.036 * bucketScale
+    streamMaterial.uniforms.uTopRadius.value = 0.078 * bucketScale
+    streamMaterial.uniforms.uBottomRadius.value = 0.044 * bucketScale
 
     // Update liquid plane uniforms
     liquidMaterial.uniforms.uTime.value = elapsed
