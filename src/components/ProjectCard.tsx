@@ -1,3 +1,4 @@
+import type { CSSProperties } from 'react'
 import { ArrowUpRight, Check, Layers3 } from 'lucide-react'
 import type { Project } from '../data/projects.ts'
 import FloatingCard from './FloatingCard.tsx'
@@ -16,11 +17,18 @@ export default function ProjectCard({ project, index, flip }: ProjectCardProps) 
 
   return (
     <Reveal>
-      <FloatingCard as="article" padding="p-6 sm:p-8 lg:p-10" tiltMax={2.2} threshold={0.42}>
-        <div className="grid items-center gap-8 lg:grid-cols-[1.12fr_1fr] lg:gap-12">
+      <FloatingCard as="article" padding="p-6 sm:p-8 lg:p-10" tiltMax={2.2} threshold={0.42} clip={false}>
+        <div className="preserve-3d grid items-center gap-8 lg:grid-cols-[1.12fr_1fr] lg:gap-12">
           {/* Project visual / interactive diagram */}
-          <div className={flip ? 'lg:order-2' : ''}>
-            <div className="overflow-hidden rounded-2xl bg-ink-900 shadow-[0_18px_40px_-14px_rgba(0,0,0,0.28)] transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover/card:translate-y-[-2px] group-data-[submerged=true]/card:shadow-[0_22px_50px_-14px_rgba(0,0,0,0.8)]">
+          <div
+            className={`preserve-3d -mt-14 sm:-mt-16 lg:mt-0 ${
+              flip ? 'lg:order-2 lg:-mr-16' : 'lg:-ml-16'
+            }`}
+          >
+            <div
+              style={{ '--tilt-r': flip ? '1.4deg' : '-1.4deg' } as CSSProperties}
+              className="project-media overflow-hidden rounded-2xl bg-ink-900 shadow-[0_44px_90px_-22px_rgba(12,13,16,0.55)] group-data-[submerged=true]/card:shadow-[0_44px_90px_-22px_rgba(0,0,0,0.95),0_0_80px_-24px_rgba(150,165,255,0.4)]"
+            >
               <div className="flex items-center justify-between bg-ink-950/60 px-4 py-3">
                 <div className="flex items-center gap-2">
                   <span aria-hidden="true" className="size-2.5 rounded-full bg-white/25" />

@@ -1,7 +1,6 @@
 import { useCallback, useState } from 'react'
 import { useKeyboardShortcuts } from '../hooks/useKeyboardShortcuts.ts'
 import { useFixedPointSubmerged } from '../hooks/usePaintSubmerged.ts'
-import EffectsToggle from './EffectsToggle.tsx'
 import ShortcutsDialog from './ShortcutsDialog.tsx'
 
 export default function FloatingControls() {
@@ -15,7 +14,6 @@ export default function FloatingControls() {
   return (
     <>
       <div className="fixed bottom-5 left-5 z-40 flex items-center gap-2.5">
-        <EffectsToggle />
         <button
           type="button"
           aria-label="Keyboard shortcuts"

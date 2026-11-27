@@ -98,11 +98,43 @@ button.magnetic-btn {
 
 @media (hover: hover) and (pointer: fine) {
   .floating-tilt:hover {
-    --lift-y: -5px;
+    --lift-y: -8px;
+    animation-play-state: paused;
   }
 
   .floating-tilt:hover .floating-sheen {
     opacity: 1;
+  }
+}
+
+/* ---------- Idle floating: cards drift gently up and down even when not hovered ---------- */
+.floating-tilt {
+  animation: card-bob 7s ease-in-out infinite alternate;
+  animation-delay: var(--bob-delay, 0s);
+}
+
+@keyframes card-bob {
+  from {
+    translate: 0 0;
+  }
+  to {
+    translate: 0 -7px;
+  }
+}
+
+.preserve-3d {
+  transform-style: preserve-3d;
+}
+
+/* ---------- Project images pop out of the card in 3D ---------- */
+.project-media {
+  transform: translateZ(64px) rotate(var(--tilt-r, -1.4deg));
+  transition: transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .floating-tilt:hover .project-media {
+    transform: translateZ(104px) rotate(0deg) scale(1.025);
   }
 }
 
@@ -143,6 +175,14 @@ button.magnetic-btn {
 
   .floating-tilt:hover {
     --lift-y: 0px;
+  }
+
+  .floating-tilt {
+    animation: none;
+  }
+
+  .project-media {
+    transition: none;
   }
 
   .marquee-track {

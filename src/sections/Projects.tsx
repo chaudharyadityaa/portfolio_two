@@ -3,6 +3,12 @@ import Reveal from '../components/Reveal.tsx'
 import SectionHeading from '../components/SectionHeading.tsx'
 import { projects } from '../data/projects.ts'
 
+// OmniCharge (a team project) is shown last, after the two projects I built and deployed myself.
+const orderedProjects = [
+  ...projects.filter((project) => project.slug !== 'omnicharge'),
+  ...projects.filter((project) => project.slug === 'omnicharge'),
+]
+
 export default function Projects() {
   return (
     <section id="projects" className="relative scroll-mt-24 py-24 sm:py-32">
@@ -17,7 +23,7 @@ export default function Projects() {
         </Reveal>
 
         <div className="mt-14 space-y-12 lg:space-y-16">
-          {projects.map((project, index) => (
+          {orderedProjects.map((project, index) => (
             <ProjectCard
               key={project.slug}
               project={project}
