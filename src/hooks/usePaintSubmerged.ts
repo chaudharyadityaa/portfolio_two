@@ -4,29 +4,39 @@ import { subscribePaint } from '../lib/paintState.ts'
 import type { PaintSnapshot } from '../lib/paintState.ts'
 
 /**
- * Cards stay light and opaque while the paint crosses behind them (they float above it, so their
- * text can never become unreadable mid-wave). Once the paint has taken over the whole screen they
- * switch to the dark surface. `threshold >= 0.99` is used for the contact cards, which switch
- * slightly earlier so the closing section is already fully dark.
- * Only triggers a state update when the boolean flips, keeping scrolling smooth.
+ * True once the rising black paint has passed a card's trigger line (`threshold` = fraction of the
+ * card's height from its top). Cards are opaque, so they stay readable whichever side they are on,
+ * and each card changes colour on its own as the liquid edge sweeps past it. A small hysteresis
+ * band stops a card flickering when the edge rests right at its trigger line.
  */
-export function usePaintSubmerged(threshold = 0.45): boolean {
+export function usePaintSubmerged(ref: RefObject<HTMLElement | null>, threshold = 0.45): boolean {
   const [submerged, setSubmerged] = useState(false)
 
   useEffect(() => {
-    const enter = threshold >= 0.99 ? 0.9 : 0.97
-    const leave = enter - 0.04
-
     const check = (snapshot: PaintSnapshot) => {
+      const el = ref.current
+      if (!el) return
+
+      if (snapshot.fill >= 0.96) {
+        setSubmerged((prev) => (prev ? prev : true))
+        return
+      }
+      if (snapshot.fill <= 0.02) {
+        setSubmerged((prev) => (prev ? false : prev))
+        return
+      }
+
+      const rect = el.getBoundingClientRect()
+      const triggerY = rect.top + rect.height * threshold
       setSubmerged((prev) => {
-        if (!prev && snapshot.fill >= enter) return true
-        if (prev && snapshot.fill <= leave) return false
+        if (!prev && triggerY >= snapshot.surfaceViewportY + 8) return true
+        if (prev && triggerY < snapshot.surfaceViewportY - 8) return false
         return prev
       })
     }
 
     return subscribePaint(check)
-  }, [threshold])
+  }, [ref, threshold])
 
   return submerged
 }

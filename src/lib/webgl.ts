@@ -1,0 +1,12 @@
+/** True when the browser can create a WebGL context. */
+export function supportsWebGL(): boolean {
+  try {
+    const canvas = document.createElement('canvas')
+    return Boolean(
+      window.WebGLRenderingContext &&
+        (canvas.getContext('webgl2') || canvas.getContext('webgl')),
+    )
+  } catch {
+    return false
+  }
+}

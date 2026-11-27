@@ -38,7 +38,7 @@ export default function About() {
               </p>
 
               {restParagraphs.length > 0 && (
-                <div className="mt-6 space-y-4 text-base leading-relaxed text-slate-600 transition-colors duration-300 group-data-[submerged=true]/card:text-mist-300">
+                <div className="mt-6 space-y-4 text-base leading-relaxed text-slate-600 transition-colors duration-[800ms] group-data-[submerged=true]/card:text-mist-300">
                   {restParagraphs.map((paragraph) => (
                     <p key={paragraph}>{paragraph}</p>
                   ))}
@@ -55,14 +55,14 @@ export default function About() {
                   <Reveal delay={index * 0.09}>
                     <FloatingCard padding="p-6" tiltMax={3}>
                       <div className="flex items-start gap-4">
-                        <span className="grid size-11 shrink-0 place-items-center rounded-2xl bg-slate-900/[0.06] text-slate-900 transition-colors duration-300 group-data-[submerged=true]/card:bg-white/10 group-data-[submerged=true]/card:text-white">
+                        <span className="grid size-11 shrink-0 place-items-center rounded-2xl bg-slate-900/[0.06] text-slate-900 transition-colors duration-[800ms] group-data-[submerged=true]/card:bg-white/10 group-data-[submerged=true]/card:text-white">
                           <Icon size={20} aria-hidden="true" />
                         </span>
                         <div>
-                          <h3 className="font-display text-lg font-bold tracking-tight text-slate-900 transition-colors duration-300 group-data-[submerged=true]/card:text-white">
+                          <h3 className="font-display text-lg font-bold tracking-tight text-slate-900 transition-colors duration-[800ms] group-data-[submerged=true]/card:text-white">
                             {item.title}
                           </h3>
-                          <p className="mt-1.5 text-sm leading-relaxed text-slate-600 transition-colors duration-300 group-data-[submerged=true]/card:text-mist-300">
+                          <p className="mt-1.5 text-sm leading-relaxed text-slate-600 transition-colors duration-[800ms] group-data-[submerged=true]/card:text-mist-300">
                             {item.text}
                           </p>
                         </div>

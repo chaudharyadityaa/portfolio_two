@@ -61,16 +61,30 @@
     0 10px 22px -6px rgb(12 13 16 / 0.12),
     0 36px 70px -20px rgb(12 13 16 / 0.3);
   transition:
-    background-color 0.45s cubic-bezier(0.22, 1, 0.36, 1),
-    color 0.45s cubic-bezier(0.22, 1, 0.36, 1),
-    box-shadow 0.45s cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 0.8s cubic-bezier(0.4, 0, 0.2, 1),
+    color 0.8s cubic-bezier(0.4, 0, 0.2, 1),
+    box-shadow 0.8s cubic-bezier(0.4, 0, 0.2, 1),
     transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Soft graphite gradient that fades in over the dark surface (a gradient itself cannot transition) */
+.floating-dark-layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  border-radius: inherit;
+  opacity: 0;
+  background: linear-gradient(160deg, rgb(255 255 255 / 0.07) 0%, rgb(255 255 255 / 0.015) 55%, rgb(0 0 0 / 0.18) 100%);
+  transition: opacity 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.floating-surface[data-submerged="true"] > .floating-dark-layer {
+  opacity: 1;
 }
 
 /* Dark surface: a clean graphite panel, clearly lighter than the black paint, no colour cast */
 .floating-surface[data-submerged="true"] {
   background-color: #222226;
-  background-image: linear-gradient(160deg, #2c2c31 0%, #222226 55%, #1b1b1f 100%);
   color: #f5f6f8;
   box-shadow:
     inset 0 1px 0 rgb(255 255 255 / 0.08),

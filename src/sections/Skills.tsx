@@ -3,6 +3,7 @@ import type { LucideIcon } from 'lucide-react'
 import FloatingCard from '../components/FloatingCard.tsx'
 import Reveal from '../components/Reveal.tsx'
 import SectionHeading from '../components/SectionHeading.tsx'
+import SkillPitLoader from '../components/SkillPitLoader.tsx'
 import { skillGroups } from '../data/skills.ts'
 import type { SkillIcon } from '../data/skills.ts'
 
@@ -28,7 +29,11 @@ export default function Skills() {
           />
         </Reveal>
 
-        <ul className="mt-12 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+        <div className="mt-10">
+          <SkillPitLoader />
+        </div>
+
+        <ul className="mt-6 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
           {skillGroups.map((group, index) => {
             const Icon = icons[group.icon]
             return (
@@ -37,10 +42,10 @@ export default function Skills() {
                   <FloatingCard padding="p-6 sm:p-7" tiltMax={3} drift="water" className="h-full">
                     <div className="flex items-start justify-between gap-4">
                       <div>
-                        <p className="font-mono text-[11px] tracking-[0.2em] text-slate-400 uppercase transition-colors duration-300 group-data-[submerged=true]/card:text-mist-500">
+                        <p className="font-mono text-[11px] tracking-[0.2em] text-slate-400 uppercase transition-colors duration-[800ms] group-data-[submerged=true]/card:text-mist-500">
                           0{index + 1}
                         </p>
-                        <h3 className="mt-1 font-display text-xl font-extrabold tracking-tight text-slate-900 transition-colors duration-300 group-data-[submerged=true]/card:text-white">
+                        <h3 className="mt-1 font-display text-xl font-extrabold tracking-tight text-slate-900 transition-colors duration-[800ms] group-data-[submerged=true]/card:text-white">
                           {group.title}
                         </h3>
                       </div>
@@ -49,7 +54,7 @@ export default function Skills() {
                       </span>
                     </div>
 
-                    <p className="mt-2.5 text-sm leading-relaxed text-slate-600 transition-colors duration-300 group-data-[submerged=true]/card:text-mist-300">
+                    <p className="mt-2.5 text-sm leading-relaxed text-slate-600 transition-colors duration-[800ms] group-data-[submerged=true]/card:text-mist-300">
                       {group.subtitle}
                     </p>
 

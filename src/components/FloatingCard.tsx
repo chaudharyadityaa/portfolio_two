@@ -34,7 +34,7 @@ export default function FloatingCard({
   // Random phase so neighbouring cards bob out of sync
   const [bobDelay] = useState(() => -(Math.random() * 12))
   const [driftDuration] = useState(() => 10 + Math.random() * 5)
-  const submerged = usePaintSubmerged(threshold)
+  const submerged = usePaintSubmerged(ref, threshold)
   const hasMouse = useMediaQuery('(hover: hover) and (pointer: fine)')
   const reduceMotion = useMediaQuery('(prefers-reduced-motion: reduce)')
   const tiltEnabled = hasMouse && !reduceMotion && tiltMax > 0
@@ -73,6 +73,7 @@ export default function FloatingCard({
       onPointerLeave={handlePointerLeave}
       className={`group/card floating-surface floating-tilt ${drift === 'water' ? 'floating-drift' : ''} relative z-10 ${clip ? 'overflow-hidden' : ''} rounded-3xl ${padding} ${className}`}
     >
+      <span className="floating-dark-layer" aria-hidden="true" />
       <span className="floating-sheen" aria-hidden="true" />
       <div className="preserve-3d relative z-10">{children}</div>
     </Tag>

@@ -160,10 +160,10 @@ export default function Hero() {
                 className="rounded-2xl"
               >
                 <div className="flex flex-col-reverse">
-                  <dt className="mt-1 font-mono text-xs text-slate-500 group-data-[submerged=true]/card:text-mist-300">
+                  <dt className="mt-1 font-mono text-xs text-slate-500 group-data-[submerged=true]/card:text-mist-300 transition-colors duration-[800ms]">
                     {stat.label}
                   </dt>
-                  <dd className="font-display text-2xl font-extrabold tracking-tight text-slate-900 group-data-[submerged=true]/card:text-white sm:text-3xl">
+                  <dd className="font-display text-2xl font-extrabold tracking-tight text-slate-900 group-data-[submerged=true]/card:text-white sm:text-3xl transition-colors duration-[800ms]">
                     {stat.value}
                   </dd>
                 </div>

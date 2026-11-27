@@ -27,7 +27,7 @@ export default function ProjectCard({ project, index, flip }: ProjectCardProps) 
           >
             <div
               style={{ '--tilt-r': flip ? '1.4deg' : '-1.4deg' } as CSSProperties}
-              className="project-media overflow-hidden rounded-2xl bg-ink-900 shadow-[0_44px_90px_-22px_rgba(12,13,16,0.55)] group-data-[submerged=true]/card:shadow-[0_44px_90px_-22px_rgba(0,0,0,0.95)]"
+              className="project-media overflow-hidden rounded-2xl bg-ink-900 shadow-[0_44px_90px_-22px_rgba(12,13,16,0.55)] group-data-[submerged=true]/card:shadow-[0_44px_90px_-22px_rgba(0,0,0,0.95)] transition-colors duration-[800ms]"
             >
               <div className="flex items-center justify-between bg-ink-950/60 px-4 py-3">
                 <div className="flex items-center gap-2">
@@ -62,34 +62,34 @@ export default function ProjectCard({ project, index, flip }: ProjectCardProps) 
           {/* Editorial project breakdown */}
           <div>
             <div className="flex flex-wrap items-center gap-3">
-              <span className="font-mono text-xs tracking-widest text-slate-400 group-data-[submerged=true]/card:text-mist-500">
+              <span className="font-mono text-xs tracking-widest text-slate-400 group-data-[submerged=true]/card:text-mist-500 transition-colors duration-[800ms]">
                 PROJECT {number}
               </span>
               <span
                 aria-hidden="true"
-                className="size-1 rounded-full bg-slate-400/50 group-data-[submerged=true]/card:bg-white/25"
+                className="size-1 rounded-full bg-slate-400/50 group-data-[submerged=true]/card:bg-white/25 transition-colors duration-[800ms]"
               />
-              <p className="font-mono text-xs text-slate-600 group-data-[submerged=true]/card:text-mist-300">
+              <p className="font-mono text-xs text-slate-600 group-data-[submerged=true]/card:text-mist-300 transition-colors duration-[800ms]">
                 {project.period}
               </p>
-              <span className="rounded-full bg-slate-900/6 px-3 py-1 font-mono text-[11px] font-medium tracking-wider text-slate-900 uppercase transition-colors duration-300 group-data-[submerged=true]/card:bg-white/10 group-data-[submerged=true]/card:text-mist-100">
+              <span className="rounded-full bg-slate-900/6 px-3 py-1 font-mono text-[11px] font-medium tracking-wider text-slate-900 uppercase transition-colors duration-[800ms] group-data-[submerged=true]/card:bg-white/10 group-data-[submerged=true]/card:text-mist-100">
                 {project.status}
               </span>
             </div>
 
-            <h3 className="mt-4 font-display text-3xl font-extrabold tracking-tight text-slate-900 transition-colors duration-300 group-data-[submerged=true]/card:text-white sm:text-4xl">
+            <h3 className="mt-4 font-display text-3xl font-extrabold tracking-tight text-slate-900 transition-colors duration-[800ms] group-data-[submerged=true]/card:text-white sm:text-4xl">
               {project.name}
             </h3>
-            <p className="mt-1.5 text-base font-medium text-slate-600 transition-colors duration-300 group-data-[submerged=true]/card:text-mist-300 sm:text-lg">
+            <p className="mt-1.5 text-base font-medium text-slate-600 transition-colors duration-[800ms] group-data-[submerged=true]/card:text-mist-300 sm:text-lg">
               {project.tagline}
             </p>
 
-            <p className="mt-4 text-sm leading-relaxed text-slate-600 transition-colors duration-300 group-data-[submerged=true]/card:text-mist-300 sm:text-base">
+            <p className="mt-4 text-sm leading-relaxed text-slate-600 transition-colors duration-[800ms] group-data-[submerged=true]/card:text-mist-300 sm:text-base">
               {project.description}
             </p>
 
             <div className="mt-6">
-              <p className="flex items-center gap-2 font-mono text-[11px] tracking-[0.18em] text-slate-400 uppercase group-data-[submerged=true]/card:text-mist-500">
+              <p className="flex items-center gap-2 font-mono text-[11px] tracking-[0.18em] text-slate-400 uppercase group-data-[submerged=true]/card:text-mist-500 transition-colors duration-[800ms]">
                 <Layers3 size={13} aria-hidden="true" />
                 Architecture &amp; Engineering
               </p>
@@ -97,12 +97,12 @@ export default function ProjectCard({ project, index, flip }: ProjectCardProps) 
                 {project.highlights.map((highlight) => (
                   <li
                     key={highlight}
-                    className="flex gap-3 text-sm leading-relaxed text-slate-600 transition-colors duration-300 group-data-[submerged=true]/card:text-mist-300"
+                    className="flex gap-3 text-sm leading-relaxed text-slate-600 transition-colors duration-[800ms] group-data-[submerged=true]/card:text-mist-300"
                   >
                     <Check
                       size={16}
                       aria-hidden="true"
-                      className="mt-1 shrink-0 text-slate-900 group-data-[submerged=true]/card:text-white"
+                      className="mt-1 shrink-0 text-slate-900 group-data-[submerged=true]/card:text-white transition-colors duration-[800ms]"
                     />
                     <span>{highlight}</span>
                   </li>
@@ -114,7 +114,7 @@ export default function ProjectCard({ project, index, flip }: ProjectCardProps) 
               {project.stack.map((tech) => (
                 <li
                   key={tech}
-                  className="rounded-full bg-slate-900/[0.05] px-3 py-1 font-mono text-xs text-slate-700 transition-colors duration-300 group-data-[submerged=true]/card:bg-white/[0.08] group-data-[submerged=true]/card:text-mist-300"
+                  className="rounded-full bg-slate-900/[0.05] px-3 py-1 font-mono text-xs text-slate-700 transition-colors duration-[800ms] group-data-[submerged=true]/card:bg-white/[0.08] group-data-[submerged=true]/card:text-mist-300"
                 >
                   {tech}
                 </li>
@@ -128,7 +128,7 @@ export default function ProjectCard({ project, index, flip }: ProjectCardProps) 
                     href={project.liveUrl}
                     target="_blank"
                     rel="noreferrer"
-                    className="magnetic-btn inline-flex items-center gap-2 rounded-full bg-slate-900 px-5 py-2.5 text-sm font-semibold text-white transition-colors duration-300 hover:bg-slate-900/85 group-data-[submerged=true]/card:bg-white group-data-[submerged=true]/card:text-ink-950 group-data-[submerged=true]/card:hover:bg-mist-300"
+                    className="magnetic-btn inline-flex items-center gap-2 rounded-full bg-slate-900 px-5 py-2.5 text-sm font-semibold text-white transition-colors duration-[800ms] hover:bg-slate-900/85 group-data-[submerged=true]/card:bg-white group-data-[submerged=true]/card:text-ink-950 group-data-[submerged=true]/card:hover:bg-mist-300"
                   >
                     Live demo <ArrowUpRight size={16} aria-hidden="true" />
                   </a>
@@ -138,7 +138,7 @@ export default function ProjectCard({ project, index, flip }: ProjectCardProps) 
                     href={project.repoUrl}
                     target="_blank"
                     rel="noreferrer"
-                    className="magnetic-btn inline-flex items-center gap-2 rounded-full bg-slate-900/[0.06] px-5 py-2.5 text-sm font-semibold text-slate-900 transition-colors duration-300 hover:bg-slate-900/12 group-data-[submerged=true]/card:bg-white/10 group-data-[submerged=true]/card:text-white group-data-[submerged=true]/card:hover:bg-white/16"
+                    className="magnetic-btn inline-flex items-center gap-2 rounded-full bg-slate-900/[0.06] px-5 py-2.5 text-sm font-semibold text-slate-900 transition-colors duration-[800ms] hover:bg-slate-900/12 group-data-[submerged=true]/card:bg-white/10 group-data-[submerged=true]/card:text-white group-data-[submerged=true]/card:hover:bg-white/16"
                   >
                     Source code <ArrowUpRight size={16} aria-hidden="true" />
                   </a>
