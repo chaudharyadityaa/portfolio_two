@@ -11,7 +11,7 @@ export interface Stat {
 
 export const profile = {
   name: 'Aditya Chaudhary',
-  role: 'Java Full-Stack Developer',
+  role: 'Software Developer',
   location: 'Baghpat, Uttar Pradesh, India',
   email: 'adityachaudhary.dev@gmail.com',
   availability: 'Open to software developer, full-stack & data analyst roles',
