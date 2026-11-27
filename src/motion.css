@@ -122,6 +122,36 @@ button.magnetic-btn {
   }
 }
 
+/* Water drift (skills): slow, organic movement in every direction, hovered or not */
+.floating-tilt.floating-drift {
+  animation: card-drift var(--drift-dur, 12s) ease-in-out infinite;
+  animation-delay: var(--bob-delay, 0s);
+}
+
+.floating-tilt.floating-drift:hover {
+  animation-play-state: running;
+}
+
+@keyframes card-drift {
+  0%,
+  100% {
+    translate: 0 0;
+    rotate: 0deg;
+  }
+  25% {
+    translate: 6px -9px;
+    rotate: 0.6deg;
+  }
+  50% {
+    translate: -4px -5px;
+    rotate: -0.5deg;
+  }
+  75% {
+    translate: -7px -12px;
+    rotate: 0.4deg;
+  }
+}
+
 .preserve-3d {
   transform-style: preserve-3d;
 }
@@ -177,7 +207,8 @@ button.magnetic-btn {
     --lift-y: 0px;
   }
 
-  .floating-tilt {
+  .floating-tilt,
+  .floating-tilt.floating-drift {
     animation: none;
   }
 

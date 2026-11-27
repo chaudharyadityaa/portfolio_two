@@ -29,15 +29,21 @@ export default function About() {
         <div className="mt-12 grid items-start gap-8 lg:grid-cols-[1.25fr_1fr] lg:gap-10">
           <Reveal>
             <FloatingCard padding="p-7 sm:p-10" tiltMax={2.2}>
-              <p className="font-display text-xl leading-snug font-bold tracking-tight text-slate-900 transition-colors duration-300 group-data-[submerged=true]/card:text-white sm:text-2xl">
+              <p
+                className={`font-display leading-snug font-bold tracking-tight text-slate-900 transition-colors duration-300 group-data-[submerged=true]/card:text-white ${
+                  restParagraphs.length === 0 ? 'text-2xl sm:text-3xl' : 'text-xl sm:text-2xl'
+                }`}
+              >
                 {lead}
               </p>
 
-              <div className="mt-6 space-y-4 text-base leading-relaxed text-slate-600 transition-colors duration-300 group-data-[submerged=true]/card:text-mist-300">
-                {restParagraphs.map((paragraph) => (
-                  <p key={paragraph}>{paragraph}</p>
-                ))}
-              </div>
+              {restParagraphs.length > 0 && (
+                <div className="mt-6 space-y-4 text-base leading-relaxed text-slate-600 transition-colors duration-300 group-data-[submerged=true]/card:text-mist-300">
+                  {restParagraphs.map((paragraph) => (
+                    <p key={paragraph}>{paragraph}</p>
+                  ))}
+                </div>
+              )}
             </FloatingCard>
           </Reveal>
 

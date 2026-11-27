@@ -34,7 +34,7 @@ export default function Skills() {
             return (
               <li key={group.title} className="h-full">
                 <Reveal delay={(index % 3) * 0.08} className="h-full">
-                  <FloatingCard padding="p-6 sm:p-7" tiltMax={3} className="h-full">
+                  <FloatingCard padding="p-6 sm:p-7" tiltMax={3} drift="water" className="h-full">
                     <div className="flex items-start justify-between gap-4">
                       <div>
                         <p className="font-mono text-[11px] tracking-[0.2em] text-slate-400 uppercase transition-colors duration-300 group-data-[submerged=true]/card:text-mist-500">

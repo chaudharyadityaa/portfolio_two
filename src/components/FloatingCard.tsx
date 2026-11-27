@@ -12,6 +12,8 @@ interface FloatingCardProps {
   as?: 'div' | 'article' | 'section'
   /** Clip children to the card shape. Turn off to let content (e.g. project images) pop out of the card. */
   clip?: boolean
+  /** 'water' makes the card drift slowly in all directions, hovered or not. */
+  drift?: 'bob' | 'water'
 }
 
 /**
@@ -26,10 +28,12 @@ export default function FloatingCard({
   threshold = 0.45,
   as: Tag = 'div',
   clip = true,
+  drift = 'bob',
 }: FloatingCardProps) {
   const ref = useRef<HTMLDivElement>(null)
   // Random phase so neighbouring cards bob out of sync
-  const [bobDelay] = useState(() => -(Math.random() * 7))
+  const [bobDelay] = useState(() => -(Math.random() * 12))
+  const [driftDuration] = useState(() => 10 + Math.random() * 5)
   const submerged = usePaintSubmerged(threshold)
   const hasMouse = useMediaQuery('(hover: hover) and (pointer: fine)')
   const reduceMotion = useMediaQuery('(prefers-reduced-motion: reduce)')
@@ -59,10 +63,15 @@ export default function FloatingCard({
     <Tag
       ref={ref}
       data-submerged={submerged ? 'true' : 'false'}
-      style={{ '--bob-delay': `${bobDelay.toFixed(2)}s` } as CSSProperties}
+      style={
+        {
+          '--bob-delay': `${bobDelay.toFixed(2)}s`,
+          '--drift-dur': `${driftDuration.toFixed(2)}s`,
+        } as CSSProperties
+      }
       onPointerMove={handlePointerMove}
       onPointerLeave={handlePointerLeave}
-      className={`group/card floating-surface floating-tilt relative z-10 ${clip ? 'overflow-hidden' : ''} rounded-3xl ${padding} ${className}`}
+      className={`group/card floating-surface floating-tilt ${drift === 'water' ? 'floating-drift' : ''} relative z-10 ${clip ? 'overflow-hidden' : ''} rounded-3xl ${padding} ${className}`}
     >
       <span className="floating-sheen" aria-hidden="true" />
       <div className="preserve-3d relative z-10">{children}</div>

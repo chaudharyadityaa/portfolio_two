@@ -21,9 +21,6 @@ export interface TimelineEntry {
 
 export const aboutParagraphs: string[] = [
   "I'm a Computer Science graduate from Lovely Professional University (B.Tech, 2026) who likes building software end to end, then putting it in front of real users.",
-  'At Capgemini I worked on Spring Boot microservices in an Agile team. Outside work I build complete projects: Tamasha, a ticket-booking platform where I focus on correctness under concurrency; Rohit Sweets, a live ordering system for a local sweet shop; and OmniCharge, a team-built microservice recharge and payments platform.',
-  'I care about code that is tested, documented and safe to run in production, and I like using SQL to turn raw data into dashboards people can act on.',
-  "I'm looking for a developer or data role where I can learn quickly, own features from idea to deployment, and work closely with product and analytics teams.",
 ]
 
 export const highlights: Highlight[] = [

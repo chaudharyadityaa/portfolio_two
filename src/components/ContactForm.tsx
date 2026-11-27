@@ -23,7 +23,7 @@ const COOLDOWN_MS = 60_000
 const STORAGE_KEY = 'portfolio:last-message-at'
 
 const inputClass =
-  'w-full rounded-2xl bg-white/[0.06] px-4 py-3.5 text-sm text-mist-100 placeholder:text-mist-500 transition-all duration-300 focus:bg-white/[0.1] focus:outline-none focus:ring-2 focus:ring-white/25'
+  'w-full rounded-2xl bg-white/[0.07] px-5 py-4 font-display text-base font-semibold tracking-tight text-white placeholder:font-medium placeholder:text-mist-500 transition-all duration-300 focus:bg-white/[0.12] focus:outline-none focus:ring-2 focus:ring-white/30'
 
 function validate(values: FormValues): FormErrors {
   const errors: FormErrors = {}
@@ -64,7 +64,7 @@ interface FieldProps {
 function Field({ id, label, error, children }: FieldProps) {
   return (
     <div>
-      <label htmlFor={id} className="mb-2 block font-mono text-xs tracking-wider text-mist-300 uppercase">
+      <label htmlFor={id} className="mb-2.5 block font-display text-sm font-extrabold tracking-wide text-mist-100 uppercase">
         {label}
       </label>
       {children}
@@ -169,7 +169,7 @@ export default function ContactForm() {
             type="text"
             autoComplete="name"
             maxLength={80}
-            placeholder="Jane Doe"
+            placeholder="Enter your name"
             value={values.name}
             onChange={handleChange}
             aria-invalid={errors.name ? true : undefined}
@@ -184,7 +184,7 @@ export default function ContactForm() {
             type="email"
             autoComplete="email"
             maxLength={120}
-            placeholder="jane@company.com"
+            placeholder="abc@company.com"
             value={values.email}
             onChange={handleChange}
             aria-invalid={errors.email ? true : undefined}
@@ -200,7 +200,7 @@ export default function ContactForm() {
           name="title"
           type="text"
           maxLength={120}
-          placeholder="Software developer opportunity"
+          placeholder="Enter the subject"
           value={values.title}
           onChange={handleChange}
           aria-invalid={errors.title ? true : undefined}
@@ -215,7 +215,7 @@ export default function ContactForm() {
           name="message"
           rows={5}
           maxLength={2000}
-          placeholder="Tell me about the role or project..."
+          placeholder="Write your message here"
           value={values.message}
           onChange={handleChange}
           aria-invalid={errors.message ? true : undefined}
