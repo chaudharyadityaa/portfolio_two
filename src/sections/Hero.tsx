@@ -1,68 +1,40 @@
-import { lazy, Suspense, useRef } from 'react'
+import { useRef } from 'react'
 import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { useGSAP } from '@gsap/react'
-import { ArrowRight, ArrowUpRight, MapPin } from 'lucide-react'
+import { ArrowDown, ArrowRight, ArrowUpRight, Download, MapPin } from 'lucide-react'
+import FloatingCard from '../components/FloatingCard.tsx'
 import { profile, stats } from '../data/profile.ts'
-import { useMediaQuery } from '../hooks/useMediaQuery.ts'
 import { INTRO_DURATION, playIntro } from '../lib/intro.ts'
-import { heroScroll } from '../lib/scrollState.ts'
-
-const HeroScene = lazy(() => import('../components/HeroScene.tsx'))
 
 gsap.registerPlugin(useGSAP, ScrollTrigger)
 
 export default function Hero() {
   const root = useRef<HTMLElement>(null)
-  const isLarge = useMediaQuery('(min-width: 1024px)')
-  const reduceMotion = useMediaQuery('(prefers-reduced-motion: reduce)')
 
   useGSAP(
     () => {
       const mm = gsap.matchMedia()
       mm.add('(prefers-reduced-motion: no-preference)', () => {
         gsap.from('[data-hero]', {
-          y: 28,
+          y: 26,
           opacity: 0,
-          duration: 0.8,
+          duration: 0.85,
           ease: 'power3.out',
-          stagger: 0.1,
-          // Wait for the loading intro's curtain to start lifting.
-          delay: playIntro ? INTRO_DURATION - 0.4 : 0,
+          stagger: 0.085,
+          delay: playIntro ? INTRO_DURATION - 0.35 : 0.05,
         })
 
-        const scrollRange = () => ({
-          trigger: root.current,
-          start: 'top top',
-          end: 'bottom top',
-          scrub: true,
-        })
-
-        // The text drifts up and fades. Only opacity changes on the 3D wrapper:
-        // scaling or moving it would resize the canvas and push the scene sideways.
-        gsap.to('[data-scrub="content"]', {
-          y: -90,
-          opacity: 0.15,
+        gsap.to('[data-hero-content]', {
+          y: -48,
           ease: 'none',
-          scrollTrigger: scrollRange(),
-        })
-        gsap.to('[data-scrub="scene"]', {
-          opacity: 0.2,
-          ease: 'none',
-          scrollTrigger: scrollRange(),
-        })
-
-        // The 3D scene reads this value every frame to zoom, spin and drift.
-        ScrollTrigger.create({
-          ...scrollRange(),
-          onUpdate: (self) => {
-            heroScroll.progress = self.progress
+          scrollTrigger: {
+            trigger: root.current,
+            start: 'top top',
+            end: 'bottom top',
+            scrub: true,
           },
         })
-
-        return () => {
-          heroScroll.progress = 0
-        }
       })
       return () => mm.revert()
     },
@@ -73,104 +45,121 @@ export default function Hero() {
     <section
       id="home"
       ref={root}
-      className="relative isolate flex min-h-screen items-center overflow-hidden pt-24 pb-16"
+      className="relative flex min-h-screen items-center pt-28 pb-20 sm:pt-32 sm:pb-24"
     >
-      <div aria-hidden="true" className="grid-bg absolute inset-0 -z-10" />
-      <div
-        aria-hidden="true"
-        className="absolute -top-24 -left-24 -z-10 size-[28rem] animate-drift rounded-full bg-iris/25 blur-3xl motion-reduce:animate-none"
-      />
-      <div
-        aria-hidden="true"
-        className="absolute right-0 bottom-0 -z-10 size-[26rem] animate-drift rounded-full bg-volt/10 blur-3xl [animation-delay:-8s] motion-reduce:animate-none"
-      />
+      <div className="mx-auto w-full max-w-6xl px-5">
+        {/* Leave generous right breathing room so the top-right 3D paint bucket & stream shine */}
+        <div data-hero-content className="max-w-3xl pr-8 sm:pr-0 lg:max-w-[46rem]">
+          <div data-hero>
+            <span className="floating-surface inline-flex items-center gap-2.5 rounded-full px-4 py-2 font-mono text-xs text-slate-600">
+              <span className="relative flex size-2">
+                <span className="absolute inline-flex size-full animate-ping rounded-full bg-slate-900 opacity-50 motion-reduce:animate-none" />
+                <span className="relative inline-flex size-2 rounded-full bg-slate-900" />
+              </span>
+              {profile.availability}
+            </span>
+          </div>
 
-      <div className="mx-auto grid w-full max-w-6xl items-center gap-10 px-5 lg:grid-cols-[1.15fr_1fr]">
-        <div data-scrub="content">
           <p
             data-hero
-            className="glass inline-flex items-center gap-2 rounded-full px-4 py-1.5 font-mono text-xs text-mist-300"
+            className="mt-8 font-mono text-xs font-medium tracking-[0.26em] text-slate-600 uppercase sm:text-sm"
           >
-            <span className="relative flex size-2">
-              <span className="absolute inline-flex size-full animate-ping rounded-full bg-volt opacity-75 motion-reduce:animate-none" />
-              <span className="relative inline-flex size-2 rounded-full bg-volt" />
-            </span>
-            {profile.availability}
+            {profile.role}
           </p>
 
           <h1
             data-hero
-            className="mt-6 text-4xl leading-[1.05] font-extrabold tracking-tight sm:text-6xl lg:text-7xl"
+            className="mt-3 font-display text-[clamp(1.65rem,6.2vw,5.25rem)] leading-[0.98] font-extrabold tracking-tight text-slate-900 uppercase"
           >
-            Secure, tested web apps,{' '}
-            <span className="text-gradient">from database to browser.</span>
+            {profile.name}
           </h1>
 
-          <p data-hero className="mt-6 max-w-2xl text-lg leading-relaxed">
+          <p
+            data-hero
+            className="mt-6 max-w-2xl text-lg leading-relaxed text-slate-600 sm:text-xl"
+          >
             {profile.intro}
           </p>
 
-          <p data-hero className="mt-4 flex items-center gap-2 font-mono text-xs text-mist-500">
+          <p
+            data-hero
+            className="mt-4 inline-flex items-center gap-2 font-mono text-xs text-slate-400"
+          >
             <MapPin size={14} aria-hidden="true" />
             {profile.location}
           </p>
 
-          <div data-hero className="mt-8 flex flex-wrap items-center gap-4">
+          <div data-hero className="mt-9 flex flex-wrap items-center gap-3.5">
+            <a
+              href={profile.resumeUrl}
+              download="Aditya_Chaudhary_Resume.pdf"
+              className="magnetic-btn inline-flex items-center gap-2.5 rounded-full bg-slate-900 px-6 py-3.5 text-sm font-semibold text-white shadow-[0_14px_32px_-10px_rgba(12,13,16,0.38)] transition-all hover:bg-slate-900/90"
+            >
+              <Download size={17} aria-hidden="true" />
+              Download Resume
+            </a>
+
             <a
               href="#projects"
-              className="inline-flex items-center gap-2 rounded-full bg-volt px-6 py-3 font-semibold text-ink-950 transition-transform hover:scale-105"
+              className="floating-surface magnetic-btn inline-flex items-center gap-2 rounded-full px-6 py-3.5 text-sm font-semibold text-slate-900"
             >
-              See my projects <ArrowRight size={18} aria-hidden="true" />
+              View Projects
+              <ArrowRight size={17} aria-hidden="true" />
             </a>
+
             <a
               href="#contact"
-              className="glass inline-flex items-center gap-2 rounded-full px-6 py-3 font-semibold text-mist-100 transition-colors hover:border-volt/50"
+              className="magnetic-btn inline-flex items-center gap-1.5 rounded-full px-4 py-3 text-sm font-semibold text-slate-600 transition-colors hover:text-slate-900"
             >
-              Get in touch
+              Contact
             </a>
           </div>
 
-          <div data-hero className="mt-6 flex gap-6 text-sm">
+          <div data-hero className="mt-7 flex flex-wrap items-center gap-6 text-sm font-medium">
             <a
               href={profile.github}
               target="_blank"
               rel="noreferrer"
-              className="inline-flex items-center gap-1 text-mist-300 transition-colors hover:text-volt"
+              className="inline-flex items-center gap-1 text-slate-600 transition-colors hover:text-slate-900"
             >
-              GitHub <ArrowUpRight size={16} aria-hidden="true" />
+              GitHub <ArrowUpRight size={15} aria-hidden="true" />
             </a>
             <a
               href={profile.linkedin}
               target="_blank"
               rel="noreferrer"
-              className="inline-flex items-center gap-1 text-mist-300 transition-colors hover:text-volt"
+              className="inline-flex items-center gap-1 text-slate-600 transition-colors hover:text-slate-900"
             >
-              LinkedIn <ArrowUpRight size={16} aria-hidden="true" />
+              LinkedIn <ArrowUpRight size={15} aria-hidden="true" />
             </a>
           </div>
 
-          <dl
-            data-hero
-            className="mt-12 grid max-w-xl grid-cols-3 gap-4 border-t border-white/10 pt-6"
-          >
+          <dl data-hero className="mt-12 grid max-w-xl grid-cols-1 gap-4 sm:grid-cols-3">
             {stats.map((stat) => (
-              <div key={stat.label} className="flex flex-col-reverse">
-                <dt className="mt-1 text-xs text-mist-500">{stat.label}</dt>
-                <dd className="font-display text-3xl font-bold text-mist-100">{stat.value}</dd>
-              </div>
+              <FloatingCard
+                key={stat.label}
+                padding="px-5 py-4"
+                tiltMax={2.5}
+                threshold={0.75}
+                className="rounded-2xl"
+              >
+                <div className="flex flex-col-reverse">
+                  <dt className="mt-1 font-mono text-xs text-slate-500 group-data-[submerged=true]/card:text-mist-300">
+                    {stat.label}
+                  </dt>
+                  <dd className="font-display text-2xl font-extrabold tracking-tight text-slate-900 group-data-[submerged=true]/card:text-white sm:text-3xl">
+                    {stat.value}
+                  </dd>
+                </div>
+              </FloatingCard>
             ))}
           </dl>
-        </div>
 
-        {isLarge && (
-          <div data-scrub="scene">
-            <div data-hero aria-hidden="true" className="relative h-[34rem]">
-              <Suspense fallback={null}>
-                <HeroScene animate={!reduceMotion} />
-              </Suspense>
-            </div>
+          <div data-hero className="mt-12 hidden items-center gap-2 font-mono text-[11px] tracking-widest text-slate-400 uppercase sm:inline-flex">
+            <ArrowDown size={13} aria-hidden="true" className="animate-bounce motion-reduce:animate-none" />
+            <span>Scroll to pour</span>
           </div>
-        )}
+        </div>
       </div>
     </section>
   )

@@ -23,7 +23,7 @@ const COOLDOWN_MS = 60_000
 const STORAGE_KEY = 'portfolio:last-message-at'
 
 const inputClass =
-  'w-full rounded-xl border border-white/10 bg-ink-900/70 px-4 py-3 text-mist-100 placeholder:text-mist-500 transition-colors focus:border-volt/60'
+  'w-full rounded-2xl bg-white/[0.06] px-4 py-3.5 text-sm text-mist-100 placeholder:text-mist-500 transition-all duration-300 focus:bg-white/[0.1] focus:outline-none focus:ring-2 focus:ring-white/25'
 
 function validate(values: FormValues): FormErrors {
   const errors: FormErrors = {}
@@ -64,7 +64,7 @@ interface FieldProps {
 function Field({ id, label, error, children }: FieldProps) {
   return (
     <div>
-      <label htmlFor={id} className="mb-1.5 block text-sm font-medium text-mist-100">
+      <label htmlFor={id} className="mb-2 block font-mono text-xs tracking-wider text-mist-300 uppercase">
         {label}
       </label>
       {children}
@@ -238,20 +238,20 @@ export default function ContactForm() {
         </label>
       </div>
 
-      <div className="flex flex-wrap items-center gap-4">
+      <div className="flex flex-wrap items-center gap-4 pt-1">
         <button
           type="submit"
           disabled={status === 'sending'}
-          className="inline-flex items-center gap-2 rounded-full bg-volt px-6 py-3 font-semibold text-ink-950 transition-transform hover:scale-105 disabled:cursor-not-allowed disabled:opacity-60 disabled:hover:scale-100"
+          className="magnetic-btn inline-flex items-center gap-2.5 rounded-full bg-white px-7 py-3.5 text-sm font-semibold text-ink-950 transition-all hover:bg-mist-300 disabled:cursor-not-allowed disabled:opacity-60"
         >
           {status === 'sending' ? (
             <>
-              <Loader2 size={18} aria-hidden="true" className="animate-spin motion-reduce:animate-none" />
+              <Loader2 size={17} aria-hidden="true" className="animate-spin motion-reduce:animate-none" />
               Sending…
             </>
           ) : (
             <>
-              <Send size={18} aria-hidden="true" />
+              <Send size={17} aria-hidden="true" />
               Send message
             </>
           )}
@@ -260,7 +260,7 @@ export default function ContactForm() {
         <p
           role="status"
           aria-live="polite"
-          className={`text-sm ${status === 'error' ? 'text-rose-300' : 'text-volt'}`}
+          className={`text-sm ${status === 'error' ? 'text-rose-300' : 'text-mist-100'}`}
         >
           {feedback}
         </p>

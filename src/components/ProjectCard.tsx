@@ -1,103 +1,145 @@
-import { ArrowUpRight, Check } from 'lucide-react'
+import { ArrowUpRight, Check, Layers3 } from 'lucide-react'
+import type { Project } from '../data/projects.ts'
+import FloatingCard from './FloatingCard.tsx'
 import MicroservicesArt from './MicroservicesArt.tsx'
 import Reveal from './Reveal.tsx'
-import Tilt from './Tilt.tsx'
-import type { Project } from '../data/projects.ts'
 
 interface ProjectCardProps {
   project: Project
+  index: number
   flip: boolean
 }
 
-export default function ProjectCard({ project, flip }: ProjectCardProps) {
+export default function ProjectCard({ project, index, flip }: ProjectCardProps) {
   const { cover } = project
+  const number = String(index + 1).padStart(2, '0')
 
   return (
     <Reveal>
-      <article className="grid items-center gap-8 lg:grid-cols-2 lg:gap-12">
-        <div className={flip ? 'lg:order-2' : ''}>
-          <Tilt className="glass overflow-hidden rounded-2xl shadow-2xl shadow-black/40">
-            <div className="flex items-center gap-2 border-b border-white/10 px-4 py-3">
-              <span aria-hidden="true" className="size-2.5 rounded-full bg-[#ff5f57]" />
-              <span aria-hidden="true" className="size-2.5 rounded-full bg-[#febc2e]" />
-              <span aria-hidden="true" className="size-2.5 rounded-full bg-[#28c840]" />
-              <span className="ml-3 truncate font-mono text-xs text-mist-500">
-                {project.frameLabel}
-              </span>
-            </div>
-            {cover.type === 'image' ? (
-              <img
-                src={cover.src}
-                alt={cover.alt}
-                width={1600}
-                height={900}
-                loading="lazy"
-                className="aspect-video w-full object-cover object-top"
-              />
-            ) : (
-              <MicroservicesArt />
-            )}
-          </Tilt>
-        </div>
+      <FloatingCard as="article" padding="p-6 sm:p-8 lg:p-10" tiltMax={2.2} threshold={0.42}>
+        <div className="grid items-center gap-8 lg:grid-cols-[1.12fr_1fr] lg:gap-12">
+          {/* Project visual / interactive diagram */}
+          <div className={flip ? 'lg:order-2' : ''}>
+            <div className="overflow-hidden rounded-2xl bg-ink-900 shadow-[0_18px_40px_-14px_rgba(0,0,0,0.28)] transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover/card:translate-y-[-2px] group-data-[submerged=true]/card:shadow-[0_22px_50px_-14px_rgba(0,0,0,0.8)]">
+              <div className="flex items-center justify-between bg-ink-950/60 px-4 py-3">
+                <div className="flex items-center gap-2">
+                  <span aria-hidden="true" className="size-2.5 rounded-full bg-white/25" />
+                  <span aria-hidden="true" className="size-2.5 rounded-full bg-white/15" />
+                  <span aria-hidden="true" className="size-2.5 rounded-full bg-white/10" />
+                </div>
+                <span className="truncate font-mono text-[11px] text-mist-300">
+                  {project.frameLabel}
+                </span>
+              </div>
 
-        <div>
-          <div className="flex flex-wrap items-center gap-3">
-            <p className="font-mono text-xs text-aqua">{project.period}</p>
-            <span className="rounded-full border border-volt/40 bg-volt/10 px-3 py-0.5 font-mono text-[11px] tracking-wider text-volt uppercase">
-              {project.status}
-            </span>
+              <div className="overflow-hidden">
+                {cover.type === 'image' ? (
+                  <img
+                    src={cover.src}
+                    alt={cover.alt}
+                    width={1600}
+                    height={900}
+                    loading="lazy"
+                    className="aspect-video w-full object-cover object-top transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover/card:scale-[1.03]"
+                  />
+                ) : (
+                  <div className="transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover/card:scale-[1.02]">
+                    <MicroservicesArt />
+                  </div>
+                )}
+              </div>
+            </div>
           </div>
 
-          <h3 className="mt-3 text-3xl font-bold sm:text-4xl">{project.name}</h3>
-          <p className="mt-1 text-lg text-mist-100">{project.tagline}</p>
-          <p className="mt-4 leading-relaxed">{project.description}</p>
-
-          <ul className="mt-5 space-y-3">
-            {project.highlights.map((highlight) => (
-              <li key={highlight} className="flex gap-3 text-sm leading-relaxed">
-                <Check size={18} aria-hidden="true" className="mt-0.5 shrink-0 text-volt" />
-                <span>{highlight}</span>
-              </li>
-            ))}
-          </ul>
-
-          <ul className="mt-6 flex flex-wrap gap-2">
-            {project.stack.map((tech) => (
-              <li
-                key={tech}
-                className="rounded-full bg-white/5 px-3 py-1 font-mono text-xs text-mist-300"
-              >
-                {tech}
-              </li>
-            ))}
-          </ul>
-
-          {(project.liveUrl || project.repoUrl) && (
-            <div className="mt-7 flex flex-wrap gap-4">
-              {project.liveUrl && (
-                <a
-                  href={project.liveUrl}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="inline-flex items-center gap-2 rounded-full bg-volt px-5 py-2.5 text-sm font-semibold text-ink-950 transition-transform hover:scale-105"
-                >
-                  Live demo <ArrowUpRight size={16} aria-hidden="true" />
-                </a>
-              )}
-              {project.repoUrl && (
-                <a
-                  href={project.repoUrl}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="glass inline-flex items-center gap-2 rounded-full px-5 py-2.5 text-sm font-semibold text-mist-100 transition-colors hover:border-volt/50"
-                >
-                  Source code <ArrowUpRight size={16} aria-hidden="true" />
-                </a>
-              )}
+          {/* Editorial project breakdown */}
+          <div>
+            <div className="flex flex-wrap items-center gap-3">
+              <span className="font-mono text-xs tracking-widest text-slate-400 group-data-[submerged=true]/card:text-mist-500">
+                PROJECT {number}
+              </span>
+              <span
+                aria-hidden="true"
+                className="size-1 rounded-full bg-slate-400/50 group-data-[submerged=true]/card:bg-white/25"
+              />
+              <p className="font-mono text-xs text-slate-600 group-data-[submerged=true]/card:text-mist-300">
+                {project.period}
+              </p>
+              <span className="rounded-full bg-slate-900/6 px-3 py-1 font-mono text-[11px] font-medium tracking-wider text-slate-900 uppercase transition-colors duration-300 group-data-[submerged=true]/card:bg-white/10 group-data-[submerged=true]/card:text-mist-100">
+                {project.status}
+              </span>
             </div>
-          )}
+
+            <h3 className="mt-4 font-display text-3xl font-extrabold tracking-tight text-slate-900 transition-colors duration-300 group-data-[submerged=true]/card:text-white sm:text-4xl">
+              {project.name}
+            </h3>
+            <p className="mt-1.5 text-base font-medium text-slate-600 transition-colors duration-300 group-data-[submerged=true]/card:text-mist-300 sm:text-lg">
+              {project.tagline}
+            </p>
+
+            <p className="mt-4 text-sm leading-relaxed text-slate-600 transition-colors duration-300 group-data-[submerged=true]/card:text-mist-300 sm:text-base">
+              {project.description}
+            </p>
+
+            <div className="mt-6">
+              <p className="flex items-center gap-2 font-mono text-[11px] tracking-[0.18em] text-slate-400 uppercase group-data-[submerged=true]/card:text-mist-500">
+                <Layers3 size={13} aria-hidden="true" />
+                Architecture &amp; Engineering
+              </p>
+              <ul className="mt-3 space-y-2.5">
+                {project.highlights.map((highlight) => (
+                  <li
+                    key={highlight}
+                    className="flex gap-3 text-sm leading-relaxed text-slate-600 transition-colors duration-300 group-data-[submerged=true]/card:text-mist-300"
+                  >
+                    <Check
+                      size={16}
+                      aria-hidden="true"
+                      className="mt-1 shrink-0 text-slate-900 group-data-[submerged=true]/card:text-white"
+                    />
+                    <span>{highlight}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+
+            <ul className="mt-6 flex flex-wrap gap-2">
+              {project.stack.map((tech) => (
+                <li
+                  key={tech}
+                  className="rounded-full bg-slate-900/[0.05] px-3 py-1 font-mono text-xs text-slate-700 transition-colors duration-300 group-data-[submerged=true]/card:bg-white/[0.08] group-data-[submerged=true]/card:text-mist-300"
+                >
+                  {tech}
+                </li>
+              ))}
+            </ul>
+
+            {(project.liveUrl || project.repoUrl) && (
+              <div className="mt-7 flex flex-wrap gap-3">
+                {project.liveUrl && (
+                  <a
+                    href={project.liveUrl}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="magnetic-btn inline-flex items-center gap-2 rounded-full bg-slate-900 px-5 py-2.5 text-sm font-semibold text-white transition-colors duration-300 hover:bg-slate-900/85 group-data-[submerged=true]/card:bg-white group-data-[submerged=true]/card:text-ink-950 group-data-[submerged=true]/card:hover:bg-mist-300"
+                  >
+                    Live demo <ArrowUpRight size={16} aria-hidden="true" />
+                  </a>
+                )}
+                {project.repoUrl && (
+                  <a
+                    href={project.repoUrl}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="magnetic-btn inline-flex items-center gap-2 rounded-full bg-slate-900/[0.06] px-5 py-2.5 text-sm font-semibold text-slate-900 transition-colors duration-300 hover:bg-slate-900/12 group-data-[submerged=true]/card:bg-white/10 group-data-[submerged=true]/card:text-white group-data-[submerged=true]/card:hover:bg-white/16"
+                  >
+                    Source code <ArrowUpRight size={16} aria-hidden="true" />
+                  </a>
+                )}
+              </div>
+            )}
+          </div>
         </div>
-      </article>
+      </FloatingCard>
     </Reveal>
   )
 }

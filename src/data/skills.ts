@@ -1,29 +1,29 @@
 export type SkillIcon =
   | 'languages'
   | 'backend'
-  | 'architecture'
   | 'frontend'
   | 'data'
-  | 'security'
-  | 'testing'
-  | 'cloud'
-  | 'tools'
+  | 'architecture'
+  | 'devops'
 
 export interface SkillGroup {
   icon: SkillIcon
   title: string
+  subtitle: string
   items: string[]
 }
 
 export const skillGroups: SkillGroup[] = [
   {
     icon: 'languages',
-    title: 'Languages',
+    title: 'Programming Languages',
+    subtitle: 'Core languages for backend services, web UIs and data querying',
     items: ['Java 21', 'JavaScript (ES6+)', 'TypeScript', 'SQL', 'HTML5', 'CSS3'],
   },
   {
     icon: 'backend',
-    title: 'Backend & APIs',
+    title: 'Backend Engineering',
+    subtitle: 'Production APIs, persistence, authentication and rate limiting',
     items: [
       'Spring Boot',
       'Spring MVC',
@@ -31,29 +31,20 @@ export const skillGroups: SkillGroup[] = [
       'Hibernate',
       'REST API Design',
       'OpenAPI / Swagger',
+      'Spring Security',
+      'JWT Authentication',
+      'Role-Based Access Control',
+      'BCrypt',
+      'Rate Limiting (Bucket4j)',
       'Node.js',
       'Express',
       'JDBC',
     ],
   },
   {
-    icon: 'architecture',
-    title: 'Architecture',
-    items: [
-      'Microservices',
-      'API Gateway',
-      'Eureka Service Discovery',
-      'Spring Cloud Config',
-      'Apache Kafka',
-      'Redis',
-      'Caching',
-      'Idempotent APIs',
-      'Concurrency Control',
-    ],
-  },
-  {
     icon: 'frontend',
-    title: 'Frontend',
+    title: 'Frontend Engineering',
+    subtitle: 'Accessible, responsive interfaces and interactive motion',
     items: [
       'React',
       'TypeScript',
@@ -69,7 +60,8 @@ export const skillGroups: SkillGroup[] = [
   },
   {
     icon: 'data',
-    title: 'Data & Databases',
+    title: 'Databases & Data',
+    subtitle: 'Relational schema design, migrations, indexing and SQL analytics',
     items: [
       'PostgreSQL',
       'MySQL',
@@ -82,35 +74,27 @@ export const skillGroups: SkillGroup[] = [
     ],
   },
   {
-    icon: 'security',
-    title: 'Security',
+    icon: 'architecture',
+    title: 'Core CS & Architecture',
+    subtitle: 'Distributed systems, concurrency correctness and fundamentals',
     items: [
-      'Spring Security',
-      'JWT Authentication',
-      'Role-Based Access Control',
-      'BCrypt',
-      'CORS',
-      'Rate Limiting (Bucket4j)',
-      'Security Headers',
+      'Data Structures & Algorithms',
+      'Object-Oriented Programming',
+      'Microservices',
+      'API Gateway',
+      'Eureka Service Discovery',
+      'Spring Cloud Config',
+      'Apache Kafka',
+      'Redis',
+      'Caching',
+      'Idempotent APIs',
+      'Concurrency Control',
     ],
   },
   {
-    icon: 'testing',
-    title: 'Testing',
-    items: [
-      'JUnit 5',
-      'Mockito',
-      'Spring MockMvc',
-      'Testcontainers',
-      'Vitest',
-      'React Testing Library',
-      'axe-core',
-      'Integration Testing',
-    ],
-  },
-  {
-    icon: 'cloud',
-    title: 'DevOps & Cloud',
+    icon: 'devops',
+    title: 'DevOps, Testing & Tools',
+    subtitle: 'Containerization, automated test suites, security & shipping',
     items: [
       'Docker',
       'Docker Compose',
@@ -123,19 +107,21 @@ export const skillGroups: SkillGroup[] = [
       'Netlify',
       'Vercel',
       'Railway',
-    ],
-  },
-  {
-    icon: 'tools',
-    title: 'Tools & Practices',
-    items: [
+      'JUnit 5',
+      'Mockito',
+      'Spring MockMvc',
+      'Testcontainers',
+      'Vitest',
+      'React Testing Library',
+      'axe-core',
+      'Integration Testing',
+      'CORS',
+      'Security Headers',
       'Git',
       'GitHub',
       'Maven',
       'Postman',
       'Agile / Scrum',
-      'Data Structures & Algorithms',
-      'Object-Oriented Programming',
     ],
   },
 ]

@@ -1,5 +1,4 @@
 import { useEffect } from 'react'
-import { cycleAccent } from '../lib/accent.ts'
 import { setEffects, useEffectsEnabled } from '../lib/effects.ts'
 import { scrollToTarget } from '../lib/scroll.ts'
 
@@ -33,9 +32,7 @@ export function useKeyboardShortcuts(toggleHelp: () => void) {
         return
       }
 
-      const key = event.key.toLowerCase()
-      if (key === 't') setEffects(!effects)
-      if (key === 'c') cycleAccent()
+      if (event.key.toLowerCase() === 't') setEffects(!effects)
     }
 
     document.addEventListener('keydown', onKey)

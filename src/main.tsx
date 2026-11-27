@@ -6,7 +6,6 @@ import '@fontsource-variable/jetbrains-mono/index.css'
 import 'lenis/dist/lenis.css'
 import './index.css'
 import './motion.css'
-import './lib/accent.ts'
 import App from './App.tsx'
 
 const root = document.getElementById('root')

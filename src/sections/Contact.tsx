@@ -3,9 +3,9 @@ import type { LucideIcon } from 'lucide-react'
 import ContactForm from '../components/ContactForm.tsx'
 import ContactMarquee from '../components/ContactMarquee.tsx'
 import CopyButton from '../components/CopyButton.tsx'
+import FloatingCard from '../components/FloatingCard.tsx'
 import Reveal from '../components/Reveal.tsx'
 import SectionHeading from '../components/SectionHeading.tsx'
-import SpotlightCard from '../components/SpotlightCard.tsx'
 import { profile } from '../data/profile.ts'
 
 interface Channel {
@@ -38,14 +38,15 @@ const channels: Channel[] = [
 
 export default function Contact() {
   return (
-    <section id="contact" className="relative scroll-mt-20 py-24">
+    <section id="contact" className="relative scroll-mt-24 pt-28 pb-20 text-mist-100 sm:pt-36">
       <div className="mx-auto max-w-6xl px-5">
         <Reveal>
           <SectionHeading
             index="05"
             eyebrow="Contact"
             title="Let's build something together."
-            description="Open to software developer, full-stack and data analyst roles. The form and email both reach me directly."
+            description="Open to software developer, full-stack and data analyst roles. Send a note below or reach me directly."
+            forceDark
           />
         </Reveal>
       </div>
@@ -53,37 +54,39 @@ export default function Contact() {
       <ContactMarquee />
 
       <div className="mx-auto max-w-6xl px-5">
-        <div className="mt-6 grid gap-10 lg:grid-cols-[1fr_1.2fr]">
-          <Reveal className="space-y-6">
-            <p className="inline-flex items-center gap-2 rounded-full border border-volt/40 bg-volt/10 px-4 py-1.5 font-mono text-xs text-volt">
+        <div className="mt-6 grid items-start gap-8 lg:grid-cols-[1fr_1.22fr] lg:gap-10">
+          <Reveal className="space-y-5">
+            <p className="inline-flex items-center gap-2.5 rounded-full bg-white/[0.08] px-4 py-2 font-mono text-xs text-mist-100">
               <span className="relative flex size-2">
-                <span className="absolute inline-flex size-full animate-ping rounded-full bg-volt opacity-75" />
-                <span className="relative inline-flex size-2 rounded-full bg-volt" />
+                <span className="absolute inline-flex size-full animate-ping rounded-full bg-white opacity-60 motion-reduce:animate-none" />
+                <span className="relative inline-flex size-2 rounded-full bg-white" />
               </span>
               Available for new opportunities
             </p>
 
-            <ul className="space-y-4">
+            <ul className="space-y-3.5">
               {channels.map((channel) => {
                 const Icon = channel.icon
                 const linkClass =
                   'flex min-w-0 flex-1 items-center gap-4 after:absolute after:inset-0 after:content-[""]'
                 const body = (
                   <>
-                    <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-volt/10 text-volt transition-all duration-500 group-hover:rotate-[360deg] group-hover:bg-volt group-hover:text-ink-950">
-                      <Icon size={20} aria-hidden="true" />
+                    <span className="grid size-11 shrink-0 place-items-center rounded-2xl bg-white/[0.08] text-white transition-transform duration-500 group-hover/card:scale-110">
+                      <Icon size={19} aria-hidden="true" />
                     </span>
                     <span className="min-w-0 flex-1">
-                      <span className="block font-mono text-xs text-mist-500">{channel.label}</span>
-                      <span className="block font-display text-lg font-bold break-words text-mist-100">
+                      <span className="block font-mono text-[11px] tracking-wider text-mist-500 uppercase">
+                        {channel.label}
+                      </span>
+                      <span className="mt-0.5 block font-display text-base font-bold break-words text-mist-100 sm:text-lg">
                         {channel.value}
                       </span>
                     </span>
                     {channel.external && (
                       <ArrowUpRight
-                        size={20}
+                        size={19}
                         aria-hidden="true"
-                        className="shrink-0 text-mist-500 transition-all duration-500 group-hover:-translate-y-1 group-hover:translate-x-1 group-hover:text-volt"
+                        className="shrink-0 text-mist-500 transition-transform duration-300 group-hover/card:translate-x-0.5 group-hover/card:-translate-y-0.5 group-hover/card:text-white"
                       />
                     )}
                   </>
@@ -91,7 +94,7 @@ export default function Contact() {
 
                 return (
                   <li key={channel.label}>
-                    <SpotlightCard padding="p-4" className="pop-card-sm group">
+                    <FloatingCard padding="p-4 sm:p-5" tiltMax={2.5} threshold={0.99}>
                       {channel.href ? (
                         <div className="flex items-center gap-4">
                           <a
@@ -110,26 +113,28 @@ export default function Contact() {
                       ) : (
                         <div className="flex items-center gap-4">{body}</div>
                       )}
-                    </SpotlightCard>
+                    </FloatingCard>
                   </li>
                 )
               })}
             </ul>
 
-            <a
-              href="/Aditya_Chaudhary_Resume.pdf"
-              download="Aditya_Chaudhary_Resume.pdf"
-              className="inline-flex items-center gap-2 rounded-full border border-volt/50 px-6 py-3 font-display font-extrabold tracking-wide text-volt uppercase transition-colors hover:bg-volt hover:text-ink-950"
-            >
-              <Download size={18} aria-hidden="true" />
-              Download CV
-            </a>
+            <div className="pt-2">
+              <a
+                href={profile.resumeUrl}
+                download="Aditya_Chaudhary_Resume.pdf"
+                className="magnetic-btn inline-flex items-center gap-2.5 rounded-full bg-white px-6 py-3.5 text-sm font-semibold text-ink-950 transition-colors hover:bg-mist-300"
+              >
+                <Download size={17} aria-hidden="true" />
+                Download Resume (PDF)
+              </a>
+            </div>
           </Reveal>
 
-          <Reveal delay={0.1}>
-            <div className="glass glow-border relative rounded-2xl p-6 sm:p-8">
+          <Reveal delay={0.08}>
+            <FloatingCard padding="p-7 sm:p-9" tiltMax={1.8} threshold={0.99}>
               <ContactForm />
-            </div>
+            </FloatingCard>
           </Reveal>
         </div>
       </div>

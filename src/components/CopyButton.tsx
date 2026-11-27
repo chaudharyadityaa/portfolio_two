@@ -29,14 +29,14 @@ export default function CopyButton({ value, label }: CopyButtonProps) {
       type="button"
       onClick={handleClick}
       aria-label={`Copy ${label}`}
-      className="inline-flex shrink-0 items-center gap-2 rounded-full border border-white/10 px-3 py-1.5 font-mono text-xs text-mist-100 transition-colors hover:border-volt/50 hover:text-volt"
+      className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-white/8 px-3.5 py-1.5 font-mono text-xs text-mist-100 transition-colors hover:bg-white hover:text-ink-950"
     >
       {copied ? (
-        <Check size={14} aria-hidden="true" className="text-volt" />
+        <Check size={13} aria-hidden="true" />
       ) : (
-        <Copy size={14} aria-hidden="true" />
+        <Copy size={13} aria-hidden="true" />
       )}
-      <span aria-live="polite">{copied ? 'Copied!' : 'Copy'}</span>
+      <span aria-live="polite">{copied ? 'Copied' : 'Copy'}</span>
     </button>
   )
 }

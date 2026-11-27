@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { ArrowUp } from 'lucide-react'
+import { useFixedPointSubmerged } from '../hooks/usePaintSubmerged.ts'
 import { scrollToTarget } from '../lib/scroll.ts'
 
 const RADIUS = 20
@@ -8,6 +9,7 @@ const CIRCUMFERENCE = 2 * Math.PI * RADIUS
 export default function ScrollToTop() {
   const [visible, setVisible] = useState(false)
   const ring = useRef<SVGCircleElement>(null)
+  const submerged = useFixedPointSubmerged(-44)
 
   useEffect(() => {
     let frame = 0
@@ -19,7 +21,7 @@ export default function ScrollToTop() {
       if (ring.current) {
         ring.current.style.strokeDashoffset = String(CIRCUMFERENCE * (1 - progress))
       }
-      setVisible(window.scrollY > 500)
+      setVisible(window.scrollY > 420)
     }
     const onScroll = () => {
       if (!frame) frame = requestAnimationFrame(update)
@@ -48,12 +50,20 @@ export default function ScrollToTop() {
       aria-label="Back to top"
       aria-hidden={!visible}
       tabIndex={visible ? 0 : -1}
-      className={`glass fixed right-5 bottom-5 z-40 grid size-12 place-items-center rounded-full text-mist-100 transition-all duration-300 hover:border-volt/50 hover:text-volt ${
+      data-submerged={submerged ? 'true' : 'false'}
+      className={`floating-surface magnetic-btn fixed right-5 bottom-5 z-40 grid size-12 place-items-center rounded-full transition-all duration-300 ${
         visible ? 'translate-y-0 opacity-100' : 'pointer-events-none translate-y-4 opacity-0'
       }`}
     >
       <svg viewBox="0 0 48 48" aria-hidden="true" className="absolute inset-0 -rotate-90">
-        <circle cx="24" cy="24" r={RADIUS} fill="none" strokeWidth="2" className="stroke-white/10" />
+        <circle
+          cx="24"
+          cy="24"
+          r={RADIUS}
+          fill="none"
+          strokeWidth="1.5"
+          className={submerged ? 'stroke-white/12' : 'stroke-slate-900/10'}
+        />
         <circle
           ref={ring}
           cx="24"
@@ -64,10 +74,10 @@ export default function ScrollToTop() {
           strokeLinecap="round"
           strokeDasharray={CIRCUMFERENCE}
           strokeDashoffset={CIRCUMFERENCE}
-          className="stroke-volt"
+          className={submerged ? 'stroke-white' : 'stroke-slate-900'}
         />
       </svg>
-      <ArrowUp size={18} aria-hidden="true" />
+      <ArrowUp size={17} aria-hidden="true" />
     </button>
   )
 }

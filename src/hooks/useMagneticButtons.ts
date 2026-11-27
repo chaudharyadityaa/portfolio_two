@@ -1,7 +1,7 @@
 import { useEffect } from 'react'
 import gsap from 'gsap'
 
-const SELECTOR = 'a.rounded-full, button.rounded-full'
+const SELECTOR = '.magnetic-btn, a.rounded-full, button.rounded-full'
 
 export function useMagneticButtons() {
   useEffect(() => {
@@ -13,7 +13,7 @@ export function useMagneticButtons() {
 
     const release = (element: HTMLElement | null) => {
       if (!element) return
-      gsap.to(element, { x: 0, y: 0, duration: 0.7, ease: 'elastic.out(1, 0.4)', overwrite: 'auto' })
+      gsap.to(element, { x: 0, y: 0, duration: 0.65, ease: 'elastic.out(1, 0.45)', overwrite: 'auto' })
     }
 
     const onMove = (event: PointerEvent) => {
@@ -27,7 +27,7 @@ export function useMagneticButtons() {
       const rect = target.getBoundingClientRect()
       const dx = event.clientX - (rect.left + rect.width / 2)
       const dy = event.clientY - (rect.top + rect.height / 2)
-      gsap.to(target, { x: dx * 0.3, y: dy * 0.3, duration: 0.35, ease: 'power3.out', overwrite: 'auto' })
+      gsap.to(target, { x: dx * 0.24, y: dy * 0.24, duration: 0.35, ease: 'power3.out', overwrite: 'auto' })
     }
     const onLeave = () => {
       release(current)

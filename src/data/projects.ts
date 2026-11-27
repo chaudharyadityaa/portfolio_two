@@ -19,6 +19,32 @@ export interface Project {
 
 export const projects: Project[] = [
   {
+    slug: 'omnicharge',
+    name: 'OmniCharge',
+    tagline: 'Mobile recharge and utility payments',
+    description:
+      'A team-built microservices platform for mobile recharge and utility payments that starts with a single Docker Compose command.',
+    period: 'Dec 2025 – Apr 2026',
+    status: 'Team project',
+    frameLabel: 'docker compose up --build',
+    highlights: [
+      'Independent Spring Boot services for authentication, user management, recharge processing, payments, notifications and operator plans.',
+      'API Gateway, Eureka service discovery and Spring Cloud Config Server for routing and centralized configuration.',
+      'PostgreSQL database-per-service isolation, containerized with Docker Compose, with SonarQube code-quality analysis.',
+    ],
+    stack: [
+      'Spring Boot',
+      'Microservices',
+      'API Gateway',
+      'Eureka',
+      'Spring Cloud Config',
+      'Docker Compose',
+      'PostgreSQL',
+      'SonarQube',
+    ],
+    cover: { type: 'art' },
+  },
+  {
     slug: 'tamasha',
     name: 'Tamasha',
     tagline: 'Event discovery and ticket booking platform',
@@ -87,31 +113,5 @@ export const projects: Project[] = [
     },
     liveUrl: 'https://rohit-sweets.netlify.app',
     repoUrl: 'https://github.com/chaudharyadityaa/rohit-sweets',
-  },
-  {
-    slug: 'omnicharge',
-    name: 'OmniCharge',
-    tagline: 'Mobile recharge and utility payments',
-    description:
-      'A team-built microservices platform for mobile recharge and utility payments that starts with a single Docker Compose command.',
-    period: 'Dec 2025 – Apr 2026',
-    status: 'Team project',
-    frameLabel: 'docker compose up --build',
-    highlights: [
-      'Independent Spring Boot services for authentication, user management, recharge processing, payments, notifications and operator plans.',
-      'API Gateway, Eureka service discovery and Spring Cloud Config Server for routing and centralized configuration.',
-      'PostgreSQL database-per-service isolation, containerized with Docker Compose, with SonarQube code-quality analysis.',
-    ],
-    stack: [
-      'Spring Boot',
-      'Microservices',
-      'API Gateway',
-      'Eureka',
-      'Spring Cloud Config',
-      'Docker Compose',
-      'PostgreSQL',
-      'SonarQube',
-    ],
-    cover: { type: 'art' },
   },
 ]

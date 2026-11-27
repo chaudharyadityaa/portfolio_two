@@ -1,4 +1,11 @@
-const phrases = ["Let's talk", 'Open to work', 'Full-stack', 'Software developer', 'Data analyst', 'Say hello']
+const phrases = [
+  "Let's talk",
+  'Open to work',
+  'Java Full-Stack',
+  'Spring Boot',
+  'Software developer',
+  'Say hello',
+]
 
 interface RowProps {
   reverse?: boolean
@@ -9,18 +16,18 @@ function Row({ reverse = false, outline = false }: RowProps) {
   const half = (
     <div className="flex shrink-0 items-center">
       {phrases.map((phrase) => (
-        <span key={phrase} className="flex items-center pr-8">
+        <span key={phrase} className="flex items-center pr-10">
           <span
-            className="font-display text-5xl font-extrabold uppercase sm:text-7xl"
+            className="font-display text-5xl font-extrabold tracking-tight uppercase sm:text-7xl"
             style={
               outline
-                ? { color: 'transparent', WebkitTextStroke: '1.5px rgba(180, 187, 208, 0.55)' }
-                : undefined
+                ? { color: 'transparent', WebkitTextStroke: '1.25px rgba(255, 255, 255, 0.25)' }
+                : { color: 'rgba(255, 255, 255, 0.92)' }
             }
           >
             {phrase}
           </span>
-          <span className="pl-8 text-3xl text-volt">✦</span>
+          <span className="pl-10 text-xl text-white/35">●</span>
         </span>
       ))}
     </div>

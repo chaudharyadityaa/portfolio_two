@@ -1,11 +1,10 @@
-import BackgroundCanvas from './components/BackgroundCanvas.tsx'
 import FloatingControls from './components/FloatingControls.tsx'
 import Footer from './components/Footer.tsx'
 import Navbar from './components/Navbar.tsx'
+import PaintCanvas from './components/PaintCanvas.tsx'
 import Preloader from './components/Preloader.tsx'
 import ScrollProgress from './components/ScrollProgress.tsx'
 import ScrollToTop from './components/ScrollToTop.tsx'
-import SectionDivider from './components/SectionDivider.tsx'
 import SmoothScroll from './components/SmoothScroll.tsx'
 import TechMarquee from './components/TechMarquee.tsx'
 import { useMagneticButtons } from './hooks/useMagneticButtons.ts'
@@ -24,26 +23,28 @@ export default function App() {
       <Preloader />
       <a
         href="#main"
-        className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[60] focus:rounded-lg focus:bg-volt focus:px-4 focus:py-2 focus:text-ink-950"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-[60] focus:rounded-full focus:bg-slate-900 focus:px-5 focus:py-2.5 focus:text-sm focus:font-semibold focus:text-white"
       >
         Skip to content
       </a>
-      <BackgroundCanvas />
+
+      {/* Fixed full-viewport 3D paint bucket, continuous pouring stream & scroll-driven liquid surface */}
+      <PaintCanvas />
+
       <SmoothScroll />
       <ScrollProgress />
       <Navbar />
-      <main id="main">
+
+      <main id="main" className="relative">
         <Hero />
         <About />
-        <SectionDivider />
         <Experience />
         <TechMarquee />
         <Skills />
-        <SectionDivider />
         <Projects />
-        <SectionDivider />
         <Contact />
       </main>
+
       <Footer />
       <ScrollToTop />
       <FloatingControls />
