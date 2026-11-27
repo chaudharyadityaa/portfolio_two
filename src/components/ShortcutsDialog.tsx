@@ -8,7 +8,6 @@ interface ShortcutsDialogProps {
 
 const rows: [string, string][] = [
   ['1 – 6', 'Jump to Home, About, Experience, Skills, Projects or Contact'],
-  ['T', 'Toggle the 3D liquid paint simulation'],
   ['?', 'Show or hide this list'],
   ['Esc', 'Close this window'],
 ]

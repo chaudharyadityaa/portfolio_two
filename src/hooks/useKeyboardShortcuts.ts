@@ -1,12 +1,9 @@
 import { useEffect } from 'react'
-import { setEffects, useEffectsEnabled } from '../lib/effects.ts'
 import { scrollToTarget } from '../lib/scroll.ts'
 
 const SECTIONS = ['home', 'about', 'experience', 'skills', 'projects', 'contact']
 
 export function useKeyboardShortcuts(toggleHelp: () => void) {
-  const effects = useEffectsEnabled()
-
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
       if (event.metaKey || event.ctrlKey || event.altKey) return
@@ -32,10 +29,9 @@ export function useKeyboardShortcuts(toggleHelp: () => void) {
         return
       }
 
-      if (event.key.toLowerCase() === 't') setEffects(!effects)
     }
 
     document.addEventListener('keydown', onKey)
     return () => document.removeEventListener('keydown', onKey)
-  }, [effects, toggleHelp])
+  }, [toggleHelp])
 }

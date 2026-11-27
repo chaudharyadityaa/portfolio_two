@@ -91,7 +91,7 @@ button.magnetic-btn {
 [data-submerged="true"] .floating-sheen {
   background: radial-gradient(
     380px circle at var(--gx, 50%) var(--gy, 50%),
-    rgb(255 255 255 / 0.065),
+    rgb(255 255 255 / 0.03),
     transparent 65%
   );
 }

@@ -1,7 +1,6 @@
 import { Component, lazy, Suspense, useEffect, useState } from 'react'
 import type { ReactNode } from 'react'
 import { useMediaQuery } from '../hooks/useMediaQuery.ts'
-import { useEffectsEnabled } from '../lib/effects.ts'
 import { initPaintTracking } from '../lib/paintState.ts'
 import PaintFallback from './PaintFallback.tsx'
 
@@ -38,7 +37,6 @@ function supportsWebGL(): boolean {
 }
 
 export default function PaintCanvas() {
-  const effectsEnabled = useEffectsEnabled()
   const reduceMotion = useMediaQuery('(prefers-reduced-motion: reduce)')
   const [webglOk, setWebglOk] = useState(true)
   const [contextLost, setContextLost] = useState(false)
@@ -48,7 +46,7 @@ export default function PaintCanvas() {
     setWebglOk(supportsWebGL())
   }, [])
 
-  const use3D = effectsEnabled && webglOk && !contextLost
+  const use3D = webglOk && !contextLost
 
   if (!use3D) {
     return <PaintFallback />

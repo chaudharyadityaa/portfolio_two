@@ -27,7 +27,7 @@ export default function ProjectCard({ project, index, flip }: ProjectCardProps) 
           >
             <div
               style={{ '--tilt-r': flip ? '1.4deg' : '-1.4deg' } as CSSProperties}
-              className="project-media overflow-hidden rounded-2xl bg-ink-900 shadow-[0_44px_90px_-22px_rgba(12,13,16,0.55)] group-data-[submerged=true]/card:shadow-[0_44px_90px_-22px_rgba(0,0,0,0.95),0_0_80px_-24px_rgba(150,165,255,0.4)]"
+              className="project-media overflow-hidden rounded-2xl bg-ink-900 shadow-[0_44px_90px_-22px_rgba(12,13,16,0.55)] group-data-[submerged=true]/card:shadow-[0_44px_90px_-22px_rgba(0,0,0,0.95)]"
             >
               <div className="flex items-center justify-between bg-ink-950/60 px-4 py-3">
                 <div className="flex items-center gap-2">
