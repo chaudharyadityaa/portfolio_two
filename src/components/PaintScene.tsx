@@ -18,7 +18,7 @@ import {
   Vector2,
   Vector3,
 } from 'three'
-import { getPaintSnapshot } from '../lib/paintState.ts'
+import { getPaintSnapshot, subscribePaint } from '../lib/paintState.ts'
 
 /**
  * Shared wave surface height formula (normalized 0..1 from bottom to top).
@@ -189,6 +189,7 @@ const STREAM_VERT = /* glsl */ `
   uniform float uTime;
   uniform float uTopRadius;
   uniform float uBottomRadius;
+  uniform float uThin;
 
   varying vec3 vNormalView;
   varying vec2 vUv;
@@ -217,7 +218,7 @@ const STREAM_VERT = /* glsl */ `
     float gravityNeck = mix(uTopRadius, uBottomRadius, pow(t, 0.45));
     float impactFlare = smoothstep(0.86, 1.0, t) * 0.022;
     float viscousPulse = sin(t * 14.0 - uTime * 9.5) * 0.0055 * smoothstep(0.05, 0.95, t);
-    float radius = max(0.015, gravityNeck + impactFlare + viscousPulse);
+    float radius = max(0.015, gravityNeck + impactFlare + viscousPulse) * uThin;
 
     vec3 radial = right * position.x + forward * position.z;
     // Cylinder unit radius is 1 in XZ
@@ -326,13 +327,14 @@ function createPourLipGeometry(): TubeGeometry {
 const DROPLET_COUNT = 7
 
 function SceneContent({ animate }: { animate: boolean }) {
-  const { viewport, pointer } = useThree()
+  const { viewport, pointer, invalidate } = useThree()
 
   const liquidMeshRef = useRef<Mesh>(null)
   const bucketGroupRef = useRef<Group>(null)
   const handleRef = useRef<Group>(null)
   const splashRef = useRef<InstancedMesh>(null)
   const spoutRef = useRef<Mesh>(null)
+  const streamMeshRef = useRef<Mesh>(null)
 
   const smoothFill = useRef(getPaintSnapshot().fill)
   const smoothVelocity = useRef(0)
@@ -376,6 +378,7 @@ function SceneContent({ animate }: { animate: boolean }) {
           uTime: { value: 0 },
           uTopRadius: { value: 0.068 },
           uBottomRadius: { value: 0.036 },
+          uThin: { value: 1 },
         },
       }),
     [],
@@ -400,6 +403,12 @@ function SceneContent({ animate }: { animate: boolean }) {
     liquidMaterial,
     streamMaterial,
   ])
+
+  // With reduced motion the canvas only renders on demand, so redraw whenever the paint state changes.
+  useEffect(() => {
+    if (animate) return
+    return subscribePaint(() => invalidate())
+  }, [animate, invalidate])
 
   const dropletScratch = useMemo(
     () => ({
@@ -431,14 +440,24 @@ function SceneContent({ animate }: { animate: boolean }) {
     const marginX = isMobile ? 0.42 : isTablet ? 0.85 : 1.12
     const marginY = isMobile ? 0.54 : isTablet ? 0.84 : 0.98
 
+    // Once the page is (almost) fully black the bucket has done its job: it slides out of
+    // view towards the top-right corner and the stream thins to nothing.
+    const leave = MathUtils.smoothstep(smoothFill.current, 0.9, 1.04)
+    const bucketGone = leave >= 0.999
+
     const bucket = bucketGroupRef.current
     if (bucket) {
+      bucket.visible = !bucketGone
       const swayZ = animate ? Math.sin(elapsed * 1.1) * 0.032 : 0
       const swayY = animate ? Math.cos(elapsed * 0.85) * 0.03 : 0
       const scrollTilt = MathUtils.clamp(snapshot.progress, 0, 1) * 0.14
       const pointerTilt = animate ? MathUtils.clamp(pointer.x, -1, 1) * 0.035 : 0
 
-      bucket.position.set(w * 0.5 - marginX, h * 0.5 - marginY + swayY, 0.25)
+      bucket.position.set(
+        w * 0.5 - marginX + leave * 2.4 * bucketScale,
+        h * 0.5 - marginY + swayY + leave * 2.2 * bucketScale,
+        0.25,
+      )
       bucket.scale.setScalar(bucketScale)
       bucket.rotation.set(0.24, -0.38 + pointerTilt, 0.62 + scrollTilt + swayZ)
       bucket.updateMatrixWorld(true)
@@ -483,6 +502,8 @@ function SceneContent({ animate }: { animate: boolean }) {
     endVec.set(impactWorldX, impactWorldY - 0.04, 0.02)
 
     streamMaterial.uniforms.uTime.value = elapsed
+    streamMaterial.uniforms.uThin.value = Math.max(0.0001, 1 - MathUtils.smoothstep(leave, 0, 0.7))
+    if (streamMeshRef.current) streamMeshRef.current.visible = leave < 0.7
     streamMaterial.uniforms.uTopRadius.value = 0.062 * bucketScale
     streamMaterial.uniforms.uBottomRadius.value = 0.036 * bucketScale
 
@@ -497,7 +518,7 @@ function SceneContent({ animate }: { animate: boolean }) {
     // Update small glossy splash droplets right at the impact point
     const splash = splashRef.current
     if (splash) {
-      const showSplashes = smoothFill.current < 0.97 && impactWorldY < startVec.y - 0.25
+      const showSplashes = leave < 0.5 && impactWorldY < startVec.y - 0.25
       splash.visible = showSplashes
       if (showSplashes) {
         const { dummy } = dropletScratch
@@ -562,7 +583,13 @@ function SceneContent({ animate }: { animate: boolean }) {
       </mesh>
 
       {/* Continuous glossy black pouring stream connecting bucket to liquid surface */}
-      <mesh geometry={streamGeo} material={streamMaterial} renderOrder={2} frustumCulled={false} />
+      <mesh
+        ref={streamMeshRef}
+        geometry={streamGeo}
+        material={streamMaterial}
+        renderOrder={2}
+        frustumCulled={false}
+      />
 
       {/* Subtle glossy impact droplets */}
       <instancedMesh
