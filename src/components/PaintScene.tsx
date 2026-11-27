@@ -200,6 +200,7 @@ const STREAM_VERT = /* glsl */ `
   uniform float uTopRadius;
   uniform float uBottomRadius;
   uniform float uThin;
+  uniform float uWobble;
 
   varying vec3 vNormalView;
   varying vec2 vUv;
@@ -220,7 +221,7 @@ const STREAM_VERT = /* glsl */ `
 
     vec3 center = bezierPoint(t);
     // Heavy, slow lateral sway so the stream looks like thick viscous liquid, not a rigid pole
-    center.x += sin(t * 8.0 - uTime * 2.1) * 0.016 * sin(t * 3.14159) * (0.4 + t);
+    center.x += sin(t * 8.0 - uTime * 2.1) * 0.016 * (1.0 + uWobble * 3.0) * sin(t * 3.14159) * (0.4 + t);
     center.z += cos(t * 6.0 - uTime * 1.7) * 0.01 * sin(t * 3.14159);
     vec3 tangent = bezierTangent(t);
     vec3 ref = abs(tangent.z) < 0.9 ? vec3(0.0, 0.0, 1.0) : vec3(1.0, 0.0, 0.0);
@@ -340,7 +341,7 @@ function createPourLipGeometry(): TubeGeometry {
 const DROPLET_COUNT = 7
 
 function SceneContent({ animate }: { animate: boolean }) {
-  const { viewport, pointer, invalidate } = useThree()
+  const { viewport, invalidate, camera } = useThree()
 
   const liquidMeshRef = useRef<Mesh>(null)
   const bucketGroupRef = useRef<Group>(null)
@@ -352,6 +353,13 @@ function SceneContent({ animate }: { animate: boolean }) {
   const smoothFill = useRef(getPaintSnapshot().fill)
   const smoothVelocity = useRef(0)
   const smoothPointer = useRef(new Vector2(0.5, 0.5))
+  // Pointer position in viewport NDC (-1..1), tracked on window so it ignores page scroll
+  const pointerNdc = useRef(new Vector2(0, 0))
+  const smoothNdc = useRef(new Vector2(0, 0))
+  // 1 right after the bucket is clicked, decaying back to 0
+  const burst = useRef(0)
+  const nearBucket = useRef(false)
+  const projScratch = useMemo(() => new Vector3(), [])
 
   const metalTexture = useMemo(() => createBrushedMetalTexture(), [])
   const bucketGeo = useMemo(() => createBucketLatheGeometry(), [])
@@ -392,6 +400,7 @@ function SceneContent({ animate }: { animate: boolean }) {
           uTopRadius: { value: 0.068 },
           uBottomRadius: { value: 0.036 },
           uThin: { value: 1 },
+          uWobble: { value: 0 },
         },
       }),
     [],
@@ -417,6 +426,45 @@ function SceneContent({ animate }: { animate: boolean }) {
     streamMaterial,
   ])
 
+  // Mouse interaction: the bucket leans towards the cursor, and clicking it makes it glug.
+  useEffect(() => {
+    if (!animate) return
+
+    const isNearBucket = (event: PointerEvent) => {
+      const bucket = bucketGroupRef.current
+      if (!bucket || !bucket.visible) return false
+      projScratch.copy(bucket.position).project(camera)
+      const nx = (event.clientX / window.innerWidth) * 2 - 1
+      const ny = -((event.clientY / window.innerHeight) * 2 - 1)
+      const aspect = window.innerWidth / window.innerHeight
+      return Math.hypot((nx - projScratch.x) * aspect, ny - projScratch.y) < 0.26
+    }
+
+    const onMove = (event: PointerEvent) => {
+      pointerNdc.current.set(
+        (event.clientX / window.innerWidth) * 2 - 1,
+        -((event.clientY / window.innerHeight) * 2 - 1),
+      )
+      const near = isNearBucket(event)
+      if (near !== nearBucket.current) {
+        nearBucket.current = near
+        document.body.style.cursor = near ? 'pointer' : ''
+      }
+    }
+
+    const onDown = (event: PointerEvent) => {
+      if (isNearBucket(event)) burst.current = 1
+    }
+
+    window.addEventListener('pointermove', onMove, { passive: true })
+    window.addEventListener('pointerdown', onDown, { passive: true })
+    return () => {
+      window.removeEventListener('pointermove', onMove)
+      window.removeEventListener('pointerdown', onDown)
+      document.body.style.cursor = ''
+    }
+  }, [animate, camera, projScratch])
+
   // With reduced motion the canvas only renders on demand, so redraw whenever the paint state changes.
   useEffect(() => {
     if (animate) return
@@ -439,8 +487,12 @@ function SceneContent({ animate }: { animate: boolean }) {
     smoothFill.current = MathUtils.damp(smoothFill.current, snapshot.fill, 8, dt)
     smoothVelocity.current = MathUtils.damp(smoothVelocity.current, snapshot.velocity, 7, dt)
 
-    const targetPx = MathUtils.clamp(pointer.x * 0.5 + 0.5, 0, 1)
-    const targetPy = MathUtils.clamp(pointer.y * 0.5 + 0.5, 0, 1)
+    const targetPx = MathUtils.clamp(pointerNdc.current.x * 0.5 + 0.5, 0, 1)
+    const targetPy = MathUtils.clamp(pointerNdc.current.y * 0.5 + 0.5, 0, 1)
+    smoothNdc.current.x = MathUtils.damp(smoothNdc.current.x, pointerNdc.current.x, 4, dt)
+    smoothNdc.current.y = MathUtils.damp(smoothNdc.current.y, pointerNdc.current.y, 4, dt)
+    burst.current = Math.max(0, burst.current - dt * 0.9)
+    const kick = Math.sin(Math.min(1, burst.current) * Math.PI * 0.5)
     smoothPointer.current.x = MathUtils.damp(smoothPointer.current.x, targetPx, 6, dt)
     smoothPointer.current.y = MathUtils.damp(smoothPointer.current.y, targetPy, 6, dt)
 
@@ -464,15 +516,20 @@ function SceneContent({ animate }: { animate: boolean }) {
       const swayZ = animate ? Math.sin(elapsed * 1.1) * 0.032 : 0
       const swayY = animate ? Math.cos(elapsed * 0.85) * 0.03 : 0
       const scrollTilt = MathUtils.clamp(snapshot.progress, 0, 1) * 0.14
-      const pointerTilt = animate ? MathUtils.clamp(pointer.x, -1, 1) * 0.035 : 0
+      const px = animate ? smoothNdc.current.x : 0
+      const py = animate ? smoothNdc.current.y : 0
 
       bucket.position.set(
-        w * 0.5 - marginX + leave * 2.4 * bucketScale,
-        h * 0.5 - marginY + swayY + leave * 2.2 * bucketScale,
+        w * 0.5 - marginX + leave * 2.4 * bucketScale + px * 0.06,
+        h * 0.5 - marginY + swayY + leave * 2.2 * bucketScale + py * 0.05,
         0.25,
       )
       bucket.scale.setScalar(bucketScale)
-      bucket.rotation.set(0.24, -0.38 + pointerTilt, 0.62 + scrollTilt + swayZ)
+      bucket.rotation.set(
+        0.24 - py * 0.1 - kick * 0.06,
+        -0.38 + px * 0.2,
+        0.62 + scrollTilt + swayZ + px * 0.08 + kick * 0.2,
+      )
       bucket.updateMatrixWorld(true)
     }
 
@@ -515,7 +572,9 @@ function SceneContent({ animate }: { animate: boolean }) {
     endVec.set(impactWorldX, impactWorldY - 0.04, 0.02)
 
     streamMaterial.uniforms.uTime.value = elapsed
-    streamMaterial.uniforms.uThin.value = Math.max(0.0001, 1 - MathUtils.smoothstep(leave, 0, 0.7))
+    streamMaterial.uniforms.uThin.value =
+      Math.max(0.0001, 1 - MathUtils.smoothstep(leave, 0, 0.7)) * (1 + kick * 0.7)
+    streamMaterial.uniforms.uWobble.value = Math.min(1, Math.abs(smoothVelocity.current))
     if (streamMeshRef.current) streamMeshRef.current.visible = leave < 0.7
     streamMaterial.uniforms.uTopRadius.value = 0.078 * bucketScale
     streamMaterial.uniforms.uBottomRadius.value = 0.044 * bucketScale
@@ -539,11 +598,11 @@ function SceneContent({ animate }: { animate: boolean }) {
           const cycle = (elapsed * (1.25 + (i % 3) * 0.22) + i * 0.37) % 1
           const angle = (i / DROPLET_COUNT) * Math.PI * 2 + 0.4
           const dirX = Math.cos(angle)
-          const spread = (0.14 + (i % 2) * 0.09) * bucketScale
-          const arcHeight = (0.18 + (i % 3) * 0.07) * bucketScale
+          const spread = (0.14 + (i % 2) * 0.09) * bucketScale * (1 + kick * 1.2)
+          const arcHeight = (0.18 + (i % 3) * 0.07) * bucketScale * (1 + kick * 1.5)
           const px = impactWorldX + dirX * spread * cycle
           const py = impactWorldY + 4 * arcHeight * cycle * (1 - cycle)
-          const size = Math.sin(cycle * Math.PI) * (0.022 + (i % 2) * 0.009) * bucketScale
+          const size = Math.sin(cycle * Math.PI) * (0.022 + (i % 2) * 0.009) * bucketScale * (1 + kick * 0.8)
 
           dummy.position.set(px, py, 0.05)
           dummy.scale.set(size, size * 1.2, size)

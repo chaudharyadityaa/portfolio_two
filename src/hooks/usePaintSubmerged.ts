@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import type { RefObject } from 'react'
 import { subscribePaint } from '../lib/paintState.ts'
 import type { PaintSnapshot } from '../lib/paintState.ts'
 
@@ -45,6 +46,27 @@ export function useFixedPointSubmerged(yFromTop: number): boolean {
     }
     return subscribePaint(check)
   }, [yFromTop])
+
+  return submerged
+}
+
+/**
+ * True while the paint surface has passed the vertical centre of an element, so a single element
+ * (like a button) can swap to light ink the moment the black liquid reaches it.
+ */
+export function useElementSubmerged(ref: RefObject<HTMLElement | null>): boolean {
+  const [submerged, setSubmerged] = useState(false)
+
+  useEffect(() => {
+    const check = (snapshot: PaintSnapshot) => {
+      const el = ref.current
+      if (!el) return
+      const rect = el.getBoundingClientRect()
+      const next = rect.top + rect.height / 2 >= snapshot.surfaceViewportY
+      setSubmerged((prev) => (prev === next ? prev : next))
+    }
+    return subscribePaint(check)
+  }, [ref])
 
   return submerged
 }

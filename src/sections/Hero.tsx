@@ -4,6 +4,8 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { useGSAP } from '@gsap/react'
 import { ArrowDown, ArrowRight, ArrowUpRight, Download, MapPin } from 'lucide-react'
 import FloatingCard from '../components/FloatingCard.tsx'
+import PaintInk from '../components/PaintInk.tsx'
+import { useElementSubmerged } from '../hooks/usePaintSubmerged.ts'
 import { profile, stats } from '../data/profile.ts'
 import { INTRO_DURATION, playIntro } from '../lib/intro.ts'
 
@@ -11,6 +13,8 @@ gsap.registerPlugin(useGSAP, ScrollTrigger)
 
 export default function Hero() {
   const root = useRef<HTMLElement>(null)
+  const buttonsRef = useRef<HTMLDivElement>(null)
+  const buttonsDark = useElementSubmerged(buttonsRef)
 
   useGSAP(
     () => {
@@ -60,40 +64,46 @@ export default function Hero() {
             </span>
           </div>
 
-          <p
-            data-hero
-            className="mt-8 font-mono text-xs font-medium tracking-[0.26em] text-slate-600 uppercase sm:text-sm"
-          >
-            {profile.role}
-          </p>
+          <div data-hero>
+            <PaintInk>
+              <p
+                className="mt-8 font-mono text-xs font-medium tracking-[0.26em] text-slate-600 uppercase sm:text-sm"
+              >
+                {profile.role}
+              </p>
 
-          <h1
-            data-hero
-            className="mt-3 font-display text-[clamp(1.65rem,6.2vw,5.25rem)] leading-[0.98] font-extrabold tracking-tight text-slate-900 uppercase"
-          >
-            {profile.name}
-          </h1>
+              <h1
+                className="mt-3 font-display text-[clamp(1.65rem,6.2vw,5.25rem)] leading-[0.98] font-extrabold tracking-tight text-slate-900 uppercase"
+              >
+                {profile.name}
+              </h1>
+            </PaintInk>
+          </div>
 
-          <p
-            data-hero
-            className="mt-6 max-w-2xl text-lg leading-relaxed text-slate-600 sm:text-xl"
-          >
-            {profile.intro}
-          </p>
+          <div data-hero>
+            <PaintInk>
+              <p
+                className="mt-6 max-w-2xl text-lg leading-relaxed text-slate-600 sm:text-xl"
+              >
+                {profile.intro}
+              </p>
 
-          <p
-            data-hero
-            className="mt-4 inline-flex items-center gap-2 font-mono text-xs text-slate-400"
-          >
-            <MapPin size={14} aria-hidden="true" />
-            {profile.location}
-          </p>
+              <p
+                className="mt-4 inline-flex items-center gap-2 font-mono text-xs text-slate-400"
+              >
+                <MapPin size={14} aria-hidden="true" />
+                {profile.location}
+              </p>
+            </PaintInk>
+          </div>
 
-          <div data-hero className="mt-9 flex flex-wrap items-center gap-3.5">
+          <div ref={buttonsRef} data-hero className="mt-9 flex flex-wrap items-center gap-3.5">
             <a
               href={profile.resumeUrl}
               download="Aditya_Chaudhary_Resume.pdf"
-              className="magnetic-btn inline-flex items-center gap-2.5 rounded-full bg-slate-900 px-6 py-3.5 text-sm font-semibold text-white shadow-[0_14px_32px_-10px_rgba(12,13,16,0.38)] transition-all hover:bg-slate-900/90"
+              className={`magnetic-btn inline-flex items-center gap-2.5 rounded-full px-6 py-3.5 text-sm font-semibold shadow-[0_14px_32px_-10px_rgba(12,13,16,0.38)] transition-all ${
+                buttonsDark ? 'bg-white text-ink-950 hover:bg-mist-300' : 'bg-slate-900 text-white hover:bg-slate-900/90'
+              }`}
             >
               <Download size={17} aria-hidden="true" />
               Download Resume
@@ -109,29 +119,35 @@ export default function Hero() {
 
             <a
               href="#contact"
-              className="magnetic-btn inline-flex items-center gap-1.5 rounded-full px-4 py-3 text-sm font-semibold text-slate-600 transition-colors hover:text-slate-900"
+              className={`magnetic-btn inline-flex items-center gap-1.5 rounded-full px-4 py-3 text-sm font-semibold transition-colors ${
+                buttonsDark ? 'text-mist-300 hover:text-white' : 'text-slate-600 hover:text-slate-900'
+              }`}
             >
               Contact
             </a>
           </div>
 
-          <div data-hero className="mt-7 flex flex-wrap items-center gap-6 text-sm font-medium">
-            <a
-              href={profile.github}
-              target="_blank"
-              rel="noreferrer"
-              className="inline-flex items-center gap-1 text-slate-600 transition-colors hover:text-slate-900"
-            >
-              GitHub <ArrowUpRight size={15} aria-hidden="true" />
-            </a>
-            <a
-              href={profile.linkedin}
-              target="_blank"
-              rel="noreferrer"
-              className="inline-flex items-center gap-1 text-slate-600 transition-colors hover:text-slate-900"
-            >
-              LinkedIn <ArrowUpRight size={15} aria-hidden="true" />
-            </a>
+          <div data-hero>
+            <PaintInk>
+              <div className="mt-7 flex flex-wrap items-center gap-6 text-sm font-medium">
+                <a
+                  href={profile.github}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="inline-flex items-center gap-1 text-slate-600 transition-colors hover:text-slate-900"
+                >
+                  GitHub <ArrowUpRight size={15} aria-hidden="true" />
+                </a>
+                <a
+                  href={profile.linkedin}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="inline-flex items-center gap-1 text-slate-600 transition-colors hover:text-slate-900"
+                >
+                  LinkedIn <ArrowUpRight size={15} aria-hidden="true" />
+                </a>
+              </div>
+            </PaintInk>
           </div>
 
           <dl data-hero className="mt-12 grid max-w-xl grid-cols-1 gap-4 sm:grid-cols-3">
