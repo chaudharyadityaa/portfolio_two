@@ -11,42 +11,6 @@ import {
 import type { Group } from 'three'
 import type { ThreeEvent } from '@react-three/fiber'
 
-/** Real skills from the portfolio data, shown as glossy 3D tags. */
-const LABELS = [
-  'Java 21',
-  'Spring Boot',
-  'Spring Security',
-  'Hibernate',
-  'REST API Design',
-  'JWT Authentication',
-  'Microservices',
-  'Apache Kafka',
-  'Redis',
-  'PostgreSQL',
-  'MySQL',
-  'MongoDB',
-  'SQL',
-  'React',
-  'TypeScript',
-  'JavaScript',
-  'Vite',
-  'Tailwind CSS',
-  'GSAP',
-  'Three.js',
-  'HTML5',
-  'CSS3',
-  'Node.js',
-  'Docker',
-  'AWS',
-  'GitHub Actions',
-  'JUnit 5',
-  'Mockito',
-  'Git',
-  'Maven',
-  'Flyway',
-  'Agile / Scrum',
-]
-
 const TAG_H = 0.62
 const BEVEL = 0.05
 const PX_PER_UNIT = 200
@@ -161,8 +125,12 @@ function Pit({ tags }: { tags: TagSpec[] }) {
     }
   }, [geometries, tags])
 
-  // Tags rain in from above, in a stable pseudo-random order
+  // Tags rain in from above, in a stable pseudo-random order. Runs again whenever the tag set changes.
   useEffect(() => {
+    elapsed.current = 0
+    accumulator.current = 0
+    dragging.current = null
+    groups.current = []
     let seed = 7
     const rand = () => {
       seed = (seed * 16807) % 2147483647
@@ -337,7 +305,7 @@ function Pit({ tags }: { tags: TagSpec[] }) {
     >
       {tags.map((tag, i) => (
         <Tag
-          key={tag.label}
+          key={`${i}-${tag.label}`}
           spec={tag}
           geometry={geometries[i]}
           register={(group) => {
@@ -349,7 +317,11 @@ function Pit({ tags }: { tags: TagSpec[] }) {
   )
 }
 
-export default function SkillPit() {
+interface SkillPitProps {
+  labels: string[]
+}
+
+export default function SkillPit({ labels }: SkillPitProps) {
   const wrapper = useRef<HTMLDivElement>(null)
   const [active, setActive] = useState(false)
   const [tags, setTags] = useState<TagSpec[] | null>(null)
@@ -369,7 +341,7 @@ export default function SkillPit() {
   useEffect(() => {
     let cancelled = false
     const build = () => {
-      if (!cancelled) setTags(LABELS.map(createTag))
+      if (!cancelled) setTags(labels.map(createTag))
     }
     if (document.fonts?.load) {
       document.fonts.load('700 52px "Syne Variable"').then(build, build)
@@ -379,7 +351,7 @@ export default function SkillPit() {
     return () => {
       cancelled = true
     }
-  }, [])
+  }, [labels])
 
   return (
     <div ref={wrapper} className="relative h-[34rem] w-full" aria-hidden="true">
