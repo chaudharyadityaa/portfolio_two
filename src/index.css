@@ -137,3 +137,13 @@
 .paint-ink-dark * {
   color: #f5f6f8 !important;
 }
+
+/* Hide the page scrollbar (scrolling still works with wheel, touch, keys and Lenis) */
+html {
+  scrollbar-width: none;
+}
+
+html::-webkit-scrollbar,
+body::-webkit-scrollbar {
+  display: none;
+}

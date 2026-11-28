@@ -565,7 +565,11 @@ function SceneContent({ animate }: { animate: boolean }) {
           MathUtils.lerp(exitRotZ, 0, e),
         )
       } else {
-        bucket.position.set(exitX, exitY, 0.25)
+        bucket.position.set(
+          w * 0.5 - marginX + leave * 2.4 * bucketScale + px * 0.06,
+          h * 0.5 - marginY + swayY + leave * 2.2 * bucketScale + py * 0.05,
+          0.25,
+        )
         bucket.scale.setScalar(bucketScale)
         bucket.rotation.set(exitRotX, exitRotY, exitRotZ)
       }
