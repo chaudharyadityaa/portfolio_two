@@ -160,8 +160,16 @@ export function initPaintTracking() {
   updatePaintState()
 
   window.addEventListener('scroll', scheduleUpdate, { passive: true })
+  let lastWidth = window.innerWidth
+  let lastHeight = window.innerHeight
   window.addEventListener('resize', () => {
-    measurePaintAnchors()
+    // Phones fire resize while the browser bar slides in and out during scrolling. That is not a
+    // layout change, so skip the expensive re-measure for small height-only changes.
+    const widthChanged = window.innerWidth !== lastWidth
+    const heightJump = Math.abs(window.innerHeight - lastHeight) > window.innerHeight * 0.2
+    lastWidth = window.innerWidth
+    lastHeight = window.innerHeight
+    if (widthChanged || heightJump) measurePaintAnchors()
     scheduleUpdate()
   })
   window.addEventListener('load', () => {

@@ -49,7 +49,7 @@ export default function Hero() {
     <section
       id="home"
       ref={root}
-      className="relative flex min-h-screen items-center pt-28 pb-20 sm:pt-32 sm:pb-24"
+      className="relative flex min-h-[100svh] items-center pt-28 pb-20 sm:pt-32 sm:pb-24"
     >
       <div className="mx-auto w-full max-w-6xl px-5">
         {/* Leave generous right breathing room so the top-right 3D paint bucket & stream shine */}
@@ -73,7 +73,7 @@ export default function Hero() {
               </p>
 
               <h1
-                className="mt-3 font-display text-[clamp(1.65rem,6.2vw,5.25rem)] leading-[0.98] font-extrabold tracking-tight text-slate-900 uppercase"
+                className="mt-3 font-display text-[clamp(2.1rem,7.4vw,5.25rem)] leading-[1.02] font-extrabold tracking-tight text-slate-900 uppercase"
               >
                 {profile.name}
               </h1>
@@ -150,11 +150,11 @@ export default function Hero() {
             </PaintInk>
           </div>
 
-          <dl data-hero className="mt-12 grid max-w-xl grid-cols-1 gap-4 sm:grid-cols-3">
+          <dl data-hero className="mt-10 grid max-w-xl grid-cols-3 gap-2.5 sm:mt-12 sm:gap-4">
             {stats.map((stat) => (
               <FloatingCard
                 key={stat.label}
-                padding="px-5 py-4"
+                padding="px-3 py-3 sm:px-5 sm:py-4"
                 tiltMax={2.5}
                 threshold={0.75}
                 className="rounded-2xl"

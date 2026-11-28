@@ -1,6 +1,6 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import type { RefObject } from 'react'
-import { subscribePaint } from '../lib/paintState.ts'
+import { getPaintSnapshot, subscribePaint } from '../lib/paintState.ts'
 import type { PaintSnapshot } from '../lib/paintState.ts'
 
 /**
@@ -11,6 +11,8 @@ import type { PaintSnapshot } from '../lib/paintState.ts'
  */
 export function usePaintSubmerged(ref: RefObject<HTMLElement | null>, threshold = 0.45): boolean {
   const [submerged, setSubmerged] = useState(false)
+  // Cards far off screen skip the layout measurement, which keeps scrolling smooth on phones
+  const nearScreen = useRef(true)
 
   useEffect(() => {
     const check = (snapshot: PaintSnapshot) => {
@@ -26,6 +28,8 @@ export function usePaintSubmerged(ref: RefObject<HTMLElement | null>, threshold 
         return
       }
 
+      if (!nearScreen.current) return
+
       const rect = el.getBoundingClientRect()
       const triggerY = rect.top + rect.height * threshold
       setSubmerged((prev) => {
@@ -35,7 +39,24 @@ export function usePaintSubmerged(ref: RefObject<HTMLElement | null>, threshold 
       })
     }
 
-    return subscribePaint(check)
+    const el = ref.current
+    let observer: IntersectionObserver | null = null
+    if (el && typeof IntersectionObserver !== 'undefined') {
+      observer = new IntersectionObserver(
+        ([entry]) => {
+          nearScreen.current = entry.isIntersecting
+          if (entry.isIntersecting) check(getPaintSnapshot())
+        },
+        { rootMargin: '200px 0px' },
+      )
+      observer.observe(el)
+    }
+
+    const unsubscribe = subscribePaint(check)
+    return () => {
+      unsubscribe()
+      observer?.disconnect()
+    }
   }, [ref, threshold])
 
   return submerged

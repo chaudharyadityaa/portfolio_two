@@ -47,6 +47,11 @@ function sampleWaveSurfaceY(
   return fill + (w1 + w2 + w3 + slosh + ripple + mound) * ampMask
 }
 
+/** Phones and tablets get a lighter liquid shader (no noise loops) and a lower render resolution. */
+const LITE =
+  typeof window !== 'undefined' &&
+  (window.matchMedia('(pointer: coarse)').matches || window.innerWidth < 768)
+
 const LIQUID_VERT = /* glsl */ `
   varying vec2 vUv;
   void main() {
@@ -99,7 +104,11 @@ const LIQUID_FRAG = /* glsl */ `
     float w1 = sin(x * 4.8 + uTime * 1.15) * 0.022;
     float w2 = sin(x * 10.4 - uTime * 1.65 + 1.2) * 0.012;
     float w3 = sin(x * 21.0 + uTime * 2.4) * 0.0055;
+    #ifdef LITE
+    float org = 0.0;
+    #else
     float org = (fbm(vec2(x * 3.4 + uTime * 0.14, uFill * 2.2)) - 0.5) * 0.016;
+    #endif
     float slosh = uVelocity * 0.02 * sin(x * 3.14159 - 1.57079);
     float distStream = abs(x - uStreamX);
     float ripple = exp(-distStream * 14.0) * (
@@ -113,8 +122,13 @@ const LIQUID_FRAG = /* glsl */ `
   float liquidHeight(vec2 uv, float surfY) {
     vec2 p = vec2(uv.x * uAspect, uv.y);
     float depth = max(0.0, surfY - uv.y);
+    #ifdef LITE
+    float swirl = 0.5 + 0.5 * sin(p.x * 3.0 + p.y * 5.0 + uTime * 0.4);
+    float swirl2 = 0.5 + 0.5 * sin(p.x * 7.0 - p.y * 4.0 - uTime * 0.5);
+    #else
     float swirl = fbm(p * 3.2 + vec2(uTime * 0.09, -uTime * 0.12));
     float swirl2 = fbm(p * 6.5 - vec2(uTime * 0.16, uTime * 0.08));
+    #endif
 
     // Concentric viscous ripples spreading from the pouring stream impact point
     vec2 impact = vec2(uStreamX * uAspect, surfY);
@@ -149,7 +163,11 @@ const LIQUID_FRAG = /* glsl */ `
     vec3 normal = normalize(vec3((hC - hX) * 2.8, (hC - hY) * 2.8, 1.0));
 
     vec3 viewDir = vec3(0.0, 0.0, 1.0);
+    #ifdef LITE
+    float swirlGloss = 0.5;
+    #else
     float swirlGloss = fbm(vec2(vUv.x * uAspect * 1.6 + uTime * 0.05, vUv.y * 2.4 - uTime * 0.04));
+    #endif
 
     // Key studio light (top-right, matching the paint bucket light)
     vec3 light1 = normalize(vec3(0.55, 0.72, 0.85));
@@ -320,7 +338,7 @@ function SceneContent({ animate }: { animate: boolean }) {
     () =>
       new ShaderMaterial({
         vertexShader: LIQUID_VERT,
-        fragmentShader: LIQUID_FRAG,
+        fragmentShader: (LITE ? '#define LITE\n' : '') + LIQUID_FRAG,
         transparent: true,
         depthWrite: false,
         uniforms: {
@@ -803,13 +821,14 @@ interface PaintSceneProps {
 export default function PaintScene({ animate, onContextError }: PaintSceneProps) {
   return (
     <Canvas
-      dpr={[1, 1.75]}
+      dpr={LITE ? 1 : [1, 1.75]}
+      resize={{ debounce: { scroll: 50, resize: 300 } }}
       camera={{ position: [0, 0, 10], fov: 40, near: 0.1, far: 50 }}
       frameloop={animate ? 'always' : 'demand'}
       eventSource={typeof document !== 'undefined' ? document.body : undefined}
       eventPrefix="client"
       gl={{
-        antialias: true,
+        antialias: !LITE,
         alpha: true,
         powerPreference: 'high-performance',
       }}

@@ -288,3 +288,53 @@ button.magnetic-btn {
     animation: none;
   }
 }
+
+/* ---------- Phones and touch screens: lighter cards, no 3D layers ---------- */
+/* Every floating card was its own animated 3D layer with huge blurred shadows. That is what made
+   scrolling lag on phones, so touch devices get flat, static cards with a single cheap shadow. */
+@media (hover: none), (max-width: 767px) {
+  .floating-tilt,
+  .floating-tilt.floating-drift {
+    animation: none;
+    transform: none;
+    transform-style: flat;
+    will-change: auto;
+    transition:
+      background-color 0.6s ease,
+      color 0.6s ease,
+      box-shadow 0.6s ease;
+  }
+
+  .preserve-3d {
+    transform-style: flat;
+  }
+
+  .floating-sheen {
+    display: none;
+  }
+
+  .floating-surface {
+    box-shadow:
+      0 1px 2px rgb(12 13 16 / 0.05),
+      0 12px 26px -12px rgb(12 13 16 / 0.22);
+  }
+
+  .floating-surface[data-submerged="true"] {
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.08),
+      0 12px 26px -12px rgb(0 0 0 / 0.8);
+  }
+
+  .project-media {
+    transform: none;
+    box-shadow: 0 14px 30px -14px rgb(0 0 0 / 0.5);
+  }
+
+  .nav-roller-icon {
+    will-change: auto;
+  }
+
+  .marquee-track {
+    animation-duration: 60s;
+  }
+}
