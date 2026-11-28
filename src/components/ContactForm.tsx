@@ -3,6 +3,7 @@ import type { ChangeEvent, FormEvent, ReactNode } from 'react'
 import { send } from '@emailjs/browser'
 import { Loader2, Send } from 'lucide-react'
 import { profile } from '../data/profile.ts'
+import PaperPlane from './PaperPlane.tsx'
 
 type Status = 'idle' | 'sending' | 'success' | 'error'
 
@@ -82,6 +83,7 @@ export default function ContactForm() {
   const [errors, setErrors] = useState<FormErrors>({})
   const [status, setStatus] = useState<Status>('idle')
   const [feedback, setFeedback] = useState('')
+  const [planeFlying, setPlaneFlying] = useState(false)
 
   const handleChange = (event: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
     const field = event.target.name as keyof FormValues
@@ -111,6 +113,7 @@ export default function ContactForm() {
       setValues(initialValues)
       setStatus('success')
       setFeedback("Thanks! Your message is on its way. I'll reply soon.")
+      setPlaneFlying(true)
       return
     }
 
@@ -153,6 +156,7 @@ export default function ContactForm() {
       setValues(initialValues)
       setStatus('success')
       setFeedback("Thanks! Your message is on its way. I'll reply soon.")
+      setPlaneFlying(true)
     } catch {
       setStatus('error')
       setFeedback(`Something went wrong sending your message. Please email me at ${profile.email}.`)
@@ -160,7 +164,7 @@ export default function ContactForm() {
   }
 
   return (
-    <form onSubmit={handleSubmit} noValidate className="space-y-5">
+    <form onSubmit={handleSubmit} noValidate className="relative space-y-5">
       <div className="grid gap-5 sm:grid-cols-2">
         <Field id="name" label="Your name" error={errors.name}>
           <input
@@ -260,11 +264,13 @@ export default function ContactForm() {
         <p
           role="status"
           aria-live="polite"
-          className={`text-sm ${status === 'error' ? 'text-rose-300' : 'text-mist-100'}`}
+          className={status === 'error' ? 'text-sm text-rose-300' : 'sr-only'}
         >
           {feedback}
         </p>
       </div>
+
+      <PaperPlane active={planeFlying} onDone={() => setPlaneFlying(false)} />
     </form>
   )
 }

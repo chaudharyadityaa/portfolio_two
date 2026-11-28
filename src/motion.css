@@ -168,6 +168,74 @@ button.magnetic-btn {
   }
 }
 
+/* ---------- Paper plane (contact form success) ---------- */
+.plane-fly {
+  offset-path: path('M 0 0 C 150 -110, 300 30, 470 -120 S 760 -300, 900 -470');
+  offset-rotate: auto;
+  animation: plane-flight 2.8s ease-in-out forwards;
+}
+
+@keyframes plane-flight {
+  0% {
+    offset-distance: 0%;
+    opacity: 0;
+    scale: 0.2;
+  }
+  8% {
+    offset-distance: 3%;
+    opacity: 1;
+    scale: 1;
+  }
+  85% {
+    opacity: 1;
+  }
+  100% {
+    offset-distance: 100%;
+    opacity: 0;
+    scale: 0.18;
+  }
+}
+
+.plane-bank {
+  animation: plane-bank 0.8s ease-in-out infinite alternate;
+}
+
+@keyframes plane-bank {
+  from {
+    transform: perspective(260px) rotateX(-42deg);
+  }
+  to {
+    transform: perspective(260px) rotateX(42deg);
+  }
+}
+
+.plane-reveal {
+  stroke-dasharray: 100;
+  stroke-dashoffset: 100;
+  animation: plane-reveal 2.6s ease-in-out 0.1s forwards;
+}
+
+@keyframes plane-reveal {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+.plane-trail {
+  animation: plane-trail-fade 3.4s ease-in-out forwards;
+}
+
+@keyframes plane-trail-fade {
+  0%,
+  100% {
+    opacity: 0;
+  }
+  10%,
+  70% {
+    opacity: 1;
+  }
+}
+
 /* ---------- Endless marquee (contact) ---------- */
 .marquee-track {
   display: flex;

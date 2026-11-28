@@ -1,10 +1,12 @@
 import { ArrowUp } from 'lucide-react'
 import { profile } from '../data/profile.ts'
+import FooterBucketSlot from './FooterBucketSlot.tsx'
 
 export default function Footer() {
   return (
-    <footer className="relative z-10 py-12 text-mist-300">
-      <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-4 px-5 text-sm sm:flex-row">
+    <footer className="relative z-10 pb-12 text-mist-300">
+      <FooterBucketSlot />
+      <div className="mx-auto mt-6 flex max-w-6xl flex-col items-center justify-between gap-4 px-5 text-sm sm:flex-row">
         <p className="text-center text-mist-500 sm:text-left">
           © {new Date().getFullYear()} {profile.name}. Crafted with React, TypeScript, GSAP &amp;
           Three.js.

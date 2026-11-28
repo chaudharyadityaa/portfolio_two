@@ -2,23 +2,24 @@ import { useEffect, useMemo, useRef } from 'react'
 import { Canvas, useFrame, useThree } from '@react-three/fiber'
 import { Environment, Lightformer } from '@react-three/drei'
 import {
-  CanvasTexture,
-  CatmullRomCurve3,
   CylinderGeometry,
   DoubleSide,
   Group,
   InstancedMesh,
-  LatheGeometry,
   MathUtils,
   Mesh,
   Object3D,
-  RepeatWrapping,
   ShaderMaterial,
-  TubeGeometry,
   Vector2,
   Vector3,
 } from 'three'
-import { getPaintSnapshot, subscribePaint } from '../lib/paintState.ts'
+import {
+  createBrushedMetalTexture,
+  createBucketLatheGeometry,
+  createHandleGeometry,
+  createPourLipGeometry,
+} from '../lib/bucketGeometry.ts'
+import { getContactScroll, getPaintSnapshot, subscribePaint } from '../lib/paintState.ts'
 
 /**
  * Shared wave surface height formula (normalized 0..1 from bottom to top).
@@ -275,70 +276,10 @@ const STREAM_FRAG = /* glsl */ `
   }
 `
 
-function createBrushedMetalTexture(): CanvasTexture {
-  const canvas = document.createElement('canvas')
-  canvas.width = 256
-  canvas.height = 256
-  const ctx = canvas.getContext('2d')
-  if (ctx) {
-    ctx.fillStyle = '#c8ccd4'
-    ctx.fillRect(0, 0, 256, 256)
-    for (let y = 0; y < 256; y++) {
-      const lum = 175 + Math.floor(Math.sin(y * 1.7) * 18 + ((y * 37) % 24))
-      ctx.fillStyle = `rgb(${lum},${lum},${lum})`
-      ctx.fillRect(0, y, 256, 1)
-    }
-  }
-  const tex = new CanvasTexture(canvas)
-  tex.wrapS = RepeatWrapping
-  tex.wrapT = RepeatWrapping
-  tex.repeat.set(3, 2)
-  return tex
-}
-
-function createBucketLatheGeometry(): LatheGeometry {
-  // Profile from center bottom up to top rolled rim and down inside wall
-  const pts = [
-    new Vector2(0.0, -0.58),
-    new Vector2(0.41, -0.58),
-    new Vector2(0.43, -0.55),
-    new Vector2(0.43, -0.52),
-    new Vector2(0.455, -0.15),
-    new Vector2(0.485, 0.32),
-    new Vector2(0.515, 0.56),
-    new Vector2(0.545, 0.59),
-    new Vector2(0.545, 0.62),
-    new Vector2(0.51, 0.635),
-    new Vector2(0.475, 0.61),
-    new Vector2(0.46, 0.45),
-    new Vector2(0.41, -0.48),
-    new Vector2(0.0, -0.48),
-  ]
-  return new LatheGeometry(pts, 48)
-}
-
-function createHandleGeometry(): TubeGeometry {
-  const curve = new CatmullRomCurve3([
-    new Vector3(-0.52, 0.47, 0),
-    new Vector3(-0.58, 0.1, 0.38),
-    new Vector3(0.0, -0.22, 0.54),
-    new Vector3(0.58, 0.1, 0.38),
-    new Vector3(0.52, 0.47, 0),
-  ])
-  return new TubeGeometry(curve, 36, 0.017, 10, false)
-}
-
-function createPourLipGeometry(): TubeGeometry {
-  const curve = new CatmullRomCurve3([
-    new Vector3(-0.34, 0.42, 0.05),
-    new Vector3(-0.46, 0.56, 0.08),
-    new Vector3(-0.53, 0.60, 0.07),
-    new Vector3(-0.57, 0.53, 0.05),
-  ])
-  return new TubeGeometry(curve, 18, 0.055, 12, false)
-}
-
 const DROPLET_COUNT = 7
+const FOOTER_SLOT_ID = 'footer-bucket-slot'
+const IDLE_SPIN = 0.3
+const DRAG_SENSITIVITY = 0.012
 
 function SceneContent({ animate }: { animate: boolean }) {
   const { viewport, invalidate, camera } = useThree()
@@ -348,6 +289,7 @@ function SceneContent({ animate }: { animate: boolean }) {
   const handleRef = useRef<Group>(null)
   const splashRef = useRef<InstancedMesh>(null)
   const spoutRef = useRef<Mesh>(null)
+  const poolRef = useRef<Mesh>(null)
   const streamMeshRef = useRef<Mesh>(null)
 
   const smoothFill = useRef(getPaintSnapshot().fill)
@@ -359,6 +301,13 @@ function SceneContent({ animate }: { animate: boolean }) {
   // 1 right after the bucket is clicked, decaying back to 0
   const burst = useRef(0)
   const nearBucket = useRef(false)
+  // Landed bucket: spin angle (radians), spin speed, drag state and how far it has fallen (0..1)
+  const spinAngle = useRef(-0.38)
+  const spinVelocity = useRef(IDLE_SPIN)
+  const dragging = useRef(false)
+  const lastDragX = useRef(0)
+  const lastDragTime = useRef(0)
+  const fallT = useRef(0)
   const projScratch = useMemo(() => new Vector3(), [])
 
   const metalTexture = useMemo(() => createBrushedMetalTexture(), [])
@@ -437,10 +386,21 @@ function SceneContent({ animate }: { animate: boolean }) {
       const nx = (event.clientX / window.innerWidth) * 2 - 1
       const ny = -((event.clientY / window.innerHeight) * 2 - 1)
       const aspect = window.innerWidth / window.innerHeight
-      return Math.hypot((nx - projScratch.x) * aspect, ny - projScratch.y) < 0.26
+      const reach = 0.14 * bucket.scale.x + 0.14
+      return Math.hypot((nx - projScratch.x) * aspect, ny - projScratch.y) < reach
     }
 
     const onMove = (event: PointerEvent) => {
+      if (dragging.current) {
+        const now = performance.now()
+        const delta = (event.clientX - lastDragX.current) * DRAG_SENSITIVITY
+        spinAngle.current += delta
+        const dtSec = Math.max(0.008, (now - lastDragTime.current) / 1000)
+        spinVelocity.current = MathUtils.clamp(delta / dtSec, -14, 14)
+        lastDragX.current = event.clientX
+        lastDragTime.current = now
+        return
+      }
       pointerNdc.current.set(
         (event.clientX / window.innerWidth) * 2 - 1,
         -((event.clientY / window.innerHeight) * 2 - 1),
@@ -448,20 +408,43 @@ function SceneContent({ animate }: { animate: boolean }) {
       const near = isNearBucket(event)
       if (near !== nearBucket.current) {
         nearBucket.current = near
-        document.body.style.cursor = near ? 'pointer' : ''
+        document.body.style.cursor = near ? (fallT.current > 0.98 ? 'grab' : 'pointer') : ''
       }
     }
 
     const onDown = (event: PointerEvent) => {
-      if (isNearBucket(event)) burst.current = 1
+      if (!isNearBucket(event)) return
+      if (fallT.current > 0.98) {
+        // Landed in the footer: grab it to spin (mouse only, so touch scrolling still works)
+        if (event.pointerType !== 'mouse') return
+        dragging.current = true
+        lastDragX.current = event.clientX
+        lastDragTime.current = performance.now()
+        document.body.style.cursor = 'grabbing'
+        document.body.style.userSelect = 'none'
+      } else {
+        burst.current = 1
+      }
+    }
+
+    const onUp = () => {
+      if (!dragging.current) return
+      dragging.current = false
+      document.body.style.userSelect = ''
+      document.body.style.cursor = nearBucket.current ? 'grab' : ''
     }
 
     window.addEventListener('pointermove', onMove, { passive: true })
     window.addEventListener('pointerdown', onDown, { passive: true })
+    window.addEventListener('pointerup', onUp)
+    window.addEventListener('pointercancel', onUp)
     return () => {
       window.removeEventListener('pointermove', onMove)
       window.removeEventListener('pointerdown', onDown)
+      window.removeEventListener('pointerup', onUp)
+      window.removeEventListener('pointercancel', onUp)
       document.body.style.cursor = ''
+      document.body.style.userSelect = ''
     }
   }, [animate, camera, projScratch])
 
@@ -510,27 +493,86 @@ function SceneContent({ animate }: { animate: boolean }) {
     const leave = MathUtils.smoothstep(smoothFill.current, 0.9, 1.04)
     const bucketGone = leave >= 0.999
 
+    // After leaving, the bucket falls back down the page as the person keeps scrolling and
+    // lands upright in the footer slot at the very end.
+    const vh = state.size.height
+    const unitsPerPx = h / vh
+    const scrollY = typeof window !== 'undefined' ? window.scrollY : 0
+    const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight)
+    const fallStart = getContactScroll()
+    const fallEnd = Math.max(fallStart + 1, maxScroll - window.innerHeight * 0.22)
+    const t = bucketGone ? MathUtils.clamp((scrollY - fallStart) / (fallEnd - fallStart), 0, 1) : 0
+    fallT.current = t
+    const e = t * t * (3 - 2 * t) * 0.35 + t * t * 0.65 // gravity-like ease: slow start, fast finish
+
     const bucket = bucketGroupRef.current
     if (bucket) {
-      bucket.visible = !bucketGone
+      bucket.visible = !bucketGone || t > 0.001
       const swayZ = animate ? Math.sin(elapsed * 1.1) * 0.032 : 0
       const swayY = animate ? Math.cos(elapsed * 0.85) * 0.03 : 0
       const scrollTilt = MathUtils.clamp(snapshot.progress, 0, 1) * 0.14
       const px = animate ? smoothNdc.current.x : 0
       const py = animate ? smoothNdc.current.y : 0
 
-      bucket.position.set(
-        w * 0.5 - marginX + leave * 2.4 * bucketScale + px * 0.06,
-        h * 0.5 - marginY + swayY + leave * 2.2 * bucketScale + py * 0.05,
-        0.25,
-      )
-      bucket.scale.setScalar(bucketScale)
-      bucket.rotation.set(
-        0.24 - py * 0.1 - kick * 0.06,
-        -0.38 + px * 0.2,
-        0.62 + scrollTilt + swayZ + px * 0.08 + kick * 0.2,
-      )
+      // Where the pouring bucket ends up after sliding out (also where the fall begins)
+      const exitX = w * 0.5 - marginX + 2.4 * bucketScale + px * 0.06
+      const exitY = h * 0.5 - marginY + swayY + 2.2 * bucketScale + py * 0.05
+      const exitRotX = 0.24 - py * 0.1 - kick * 0.06
+      const exitRotY = -0.38 + px * 0.2
+      const exitRotZ = 0.62 + scrollTilt + swayZ + px * 0.08 + kick * 0.2
+
+      // Landing spot: standing on the floor of the footer slot, at the right of the content
+      const landScale = bucketScale * 1.6
+      let landX = exitX
+      let landY = exitY
+      let hovering = false
+      const slot = document.getElementById(FOOTER_SLOT_ID)
+      if (slot) {
+        const rect = slot.getBoundingClientRect()
+        const floorPx = rect.bottom - 56
+        const centerPx = floorPx - (0.58 * landScale) / unitsPerPx
+        const rightPx = state.size.width / 2 + Math.min(1152, state.size.width - 40) / 2
+        const xPx = isMobile ? state.size.width / 2 : rightPx - (0.75 * landScale) / unitsPerPx
+        landX = (xPx - state.size.width / 2) * unitsPerPx
+        landY = (0.5 - centerPx / vh) * h
+        hovering = nearBucket.current
+      }
+
+      // Idle spin, drag, or hover-to-roll once it has landed
+      if (t > 0.98 && !dragging.current) {
+        let target = IDLE_SPIN
+        if (hovering) {
+          projScratch.set(landX, landY, 0.25).project(camera)
+          target = MathUtils.clamp((pointerNdc.current.x - projScratch.x) * 40, -4, 4)
+        }
+        spinVelocity.current = MathUtils.damp(spinVelocity.current, target, hovering ? 3 : 1.4, dt)
+        spinAngle.current += spinVelocity.current * dt
+      } else if (t <= 0.98 && !dragging.current) {
+        spinVelocity.current = IDLE_SPIN
+      }
+      const spinY = MathUtils.lerp(exitRotY, spinAngle.current, e)
+
+      if (t > 0) {
+        bucket.position.set(
+          MathUtils.lerp(exitX, landX, e),
+          MathUtils.lerp(exitY, landY, e),
+          MathUtils.lerp(0.25, 0.4, e),
+        )
+        bucket.scale.setScalar(MathUtils.lerp(bucketScale, landScale, e))
+        bucket.rotation.set(
+          MathUtils.lerp(exitRotX, 0, e),
+          spinY,
+          MathUtils.lerp(exitRotZ, 0, e),
+        )
+      } else {
+        bucket.position.set(exitX, exitY, 0.25)
+        bucket.scale.setScalar(bucketScale)
+        bucket.rotation.set(exitRotX, exitRotY, exitRotZ)
+      }
       bucket.updateMatrixWorld(true)
+
+      // The paint pool inside drains away as the bucket empties on its way down
+      if (poolRef.current) poolRef.current.scale.setScalar(Math.max(0.0001, 1 - MathUtils.smoothstep(t, 0.05, 0.6)))
     }
 
     if (handleRef.current && animate) {
@@ -707,7 +749,7 @@ function SceneContent({ animate }: { animate: boolean }) {
         </mesh>
 
         {/* Glossy black paint interior pool tilted near pouring lip */}
-        <mesh position={[-0.08, 0.36, 0.02]} rotation={[-Math.PI / 2, 0, -0.22]}>
+        <mesh ref={poolRef} position={[-0.08, 0.36, 0.02]} rotation={[-Math.PI / 2, 0, -0.22]}>
           <circleGeometry args={[0.44, 40]} />
           <meshPhysicalMaterial
             color="#040406"

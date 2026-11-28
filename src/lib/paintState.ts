@@ -22,6 +22,8 @@ const state: PaintSnapshot = {
 }
 
 let anchors: Anchor[] = []
+// Scroll position where the page becomes fully black; the bucket starts to fall from here.
+let contactScroll = 0
 let lastScrollY = typeof window !== 'undefined' ? window.scrollY : 0
 let lastTime = typeof performance !== 'undefined' ? performance.now() : 0
 let rafId = 0
@@ -58,6 +60,7 @@ export function measurePaintAnchors() {
       // viewport, so its white-on-black text is never shown over a white background.
       const top = el.getBoundingClientRect().top + window.scrollY
       targetScroll = clamp(top - vh * 0.95, prevScroll + 1, maxScroll)
+      contactScroll = targetScroll
     } else {
       const top = el.getBoundingClientRect().top + window.scrollY
       targetScroll = clamp(top - vh * 0.38, prevScroll + 1, maxScroll - 1)
@@ -171,6 +174,10 @@ export function initPaintTracking() {
     scheduleUpdate()
   })
   resizeObserver.observe(document.body)
+}
+
+export function getContactScroll(): number {
+  return contactScroll
 }
 
 export function getPaintSnapshot(): PaintSnapshot {
